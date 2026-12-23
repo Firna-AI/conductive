@@ -8,7 +8,6 @@ export const operatorMenu = defineScreen({
   title: 'Open the operator page',
   description:
     'Where an operator opens the operator page. On desktop, Operator sits in the rail above the account, here with its name as the pointer shows it. Operator has no key, so its hint shows only the name. On a phone, the org switcher lists Operator under Account. People who are not operators see neither. The operator page belongs to no org, as the account does, so it opens from the same places as the account.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: { list: 'workspaces', menu: 'operator', palette: 'closed' },
   render: (props, context) => (

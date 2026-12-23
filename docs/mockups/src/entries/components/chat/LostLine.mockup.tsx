@@ -12,7 +12,6 @@ export const lostLine = defineComponent({
   title: 'Lost line',
   description:
     'The line of a runner event that the workspace refused, at the place of the event: it names the lost data and why, and shows none of it. The chat centres it, and among the steps of an open fold it starts at the left edge. Its own page shows a tool update that was too large.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

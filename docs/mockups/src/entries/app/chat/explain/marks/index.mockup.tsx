@@ -9,7 +9,6 @@ export const explainMarks = defineScreen({
   title: 'Marks',
   description:
     'The parent chat after four explanations, with no popover open. Every member sees the marks, because the members share the sessions. Each quote keeps a mark: the soft amber fill of marked lines, with the state of its explanation at its end. The explanation of Cal about the manual entry waits for a member to allow a run with a secret, so its mark shows the Needs input mark of the header. The explanation of "Removed the old postcode lookup" runs, so its mark shows the spinner of a session tab. The explanation of a phrase in the first message of Cal has its answer, so its mark shows the icon of Explain. The explanation of "checkout end-to-end tests" failed, so its mark shows the alert of a failed turn. Each state has its own shape, so no state depends on colour alone. The header shows Needs input. Each open explanation has its tab at the end of the row. The pointer over a mark shows the title of its explanation, and a press opens its popover.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

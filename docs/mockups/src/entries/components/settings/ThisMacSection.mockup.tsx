@@ -11,7 +11,6 @@ export const thisMacSection = defineComponent({
   title: 'This Mac section',
   description:
     'The Mac that the Mac app registers as a device, on the This Mac tab of the account: its name and its state, the commands that always run on it, each with Remove, and the workspaces whose commands all run without asking, each with the time left and Stop. A long command shows three lines with a fade and Show all. After a Remove, its result shows under the lists. Only the Mac app shows the section.',
-  relatedDocs: ['docs/mockups/mac-app.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

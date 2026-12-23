@@ -14,7 +14,6 @@ export const fileMentionList = defineComponent({
   title: 'File mention list',
   description:
     'The list of `@` of the mockups for the query after the last `@` of the draft: the files and folders of the sample tree that match, with the first row highlighted. One line takes the place of the rows while the tree loads, when the cloud computer could not read the files, and when nothing matches. In a limited tree, that line also says that some files are not listed. Its own page shows the matches of "addr".',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

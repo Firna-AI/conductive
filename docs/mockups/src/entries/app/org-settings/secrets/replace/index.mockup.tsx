@@ -9,7 +9,6 @@ export const replaceSecret = defineScreen({
   title: 'Replace a secret',
   description:
     'Cal, an admin, chose Replace on VERCEL_TOKEN, a secret that Priya added. The Replace form opens under the row, in the place of the dots and the actions: the description, which Cal can change, and an empty field of a new value, whose hint says that an empty field keeps the current value. The description can change, because each request card shows it. Save and Cancel follow. The switch for all agents stays in the row.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'secrets', secrets: 'replace' },
   render: (props, context) => (

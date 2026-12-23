@@ -9,7 +9,6 @@ export const orgAgentsEveryMember = defineScreen({
   title: 'Use for every member',
   description:
     'Cal turned on "Use for every member" under the Claude login of Acme. The hint now says "Every new session uses it, also for members with a login of their own." The switch saved at once. Older sessions keep their login, so the switch moves no session and rewrites no prompt cache. While the org login cannot be used, the own login of each member serves.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'agents', everyMember: 'on' },
   render: (props, context) => (

@@ -9,7 +9,6 @@ export const branchNoAccess = defineScreen({
   title: 'No GitHub access',
   description:
     "Priya, a member of Acme, opens the branch control, and her GitHub account cannot read acme/storefront. Under Start from, main shows, and a notice under it says that her GitHub account can't read acme/storefront, and that its branches show here once she has access on GitHub. Access comes from GitHub, so the notice offers no action in the app. A phone shows the same notice in the sheet.",
-  relatedDocs: [],
   propSchema: newWorkspaceSchema,
   props: { ...newWorkspaceForm, branchMenu: 'no-access', viewer: 'member' },
   render: (props, context) => (

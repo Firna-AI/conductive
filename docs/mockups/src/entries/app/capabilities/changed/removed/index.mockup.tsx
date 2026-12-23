@@ -9,7 +9,6 @@ export const capabilitiesChangedRemoved = defineScreen({
   title: 'Removed',
   description:
     'Jonas removed the pre-approval of FIGMA_TOKEN in the Capabilities of the workspace. Later, Priya removed the value of MAPBOX_TOKEN for this workspace. Each write gives its own note, with its own member: "Jonas Weber removed the pre-approval of FIGMA_TOKEN." and "Priya Raman removed the value of MAPBOX_TOKEN for this workspace." The agent asks again before it uses either secret. A session that a secret for all agents or an approval of its own still covers gets no note.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'capabilities-changed-removed' },
   render: (props, context) => (

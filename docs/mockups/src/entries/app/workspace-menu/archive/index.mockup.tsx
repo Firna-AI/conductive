@@ -10,7 +10,6 @@ export const workspaceMenuArchive = defineScreen({
   title: 'Archive from the list',
   description:
     'Archive in the menu of Apple Pay button archived it at once, with no check and no question. Its row left Checkout for the Archived group at the end of the list, which stays collapsed because the workspace did not open. Its count holds the three workspaces of the last 14 days. A toast names the workspace, gives the day when it leaves the list, and offers Restore. Archive keeps the stopped cloud computer for 14 days, so Restore works until that day. The list stays where it was. On a phone the toast spans the bottom of the screen.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: { list: 'workspaces', menu: 'workspace-archive', palette: 'closed' },
   useCasePaths: flow,

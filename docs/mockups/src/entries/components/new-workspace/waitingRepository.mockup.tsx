@@ -13,7 +13,6 @@ export const waitingRepositoryNotice = defineComponent({
   title: 'Waiting repository notice',
   description:
     'The notice of a New workspace page or dialog while the repository of the form waits for its build, or while no chosen repository is ready. Send stays off, and the message stays. While the build runs, the notice shows a spinner. After a failed build it has the danger tone, and else the hammer. Only an admin builds the computer, so only an admin gets the link to the Cloud computer tab. Its own page shows a build that runs, as a member sees it.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

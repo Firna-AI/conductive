@@ -9,7 +9,6 @@ export const operatorOrgDeleted = defineScreen({
   title: 'Deleted org',
   description:
     'An org that an admin deleted shows the day of the delete and the day when everything is deleted. The operator can still suspend it. Its questions say what the deletion changes, and they promise its members nothing that they cannot open.',
-  relatedDocs: [],
   propSchema: operatorOrgSchema,
   props: { ...hexwavePage, status: 'deleted' },
   render: (props, context) => (

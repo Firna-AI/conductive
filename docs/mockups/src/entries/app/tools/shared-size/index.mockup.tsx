@@ -9,7 +9,6 @@ export const terminalSharedSize = defineScreen({
   title: 'A size that another viewer set',
   description:
     'Another viewer of Terminal 1, with a larger panel, typed last, so the terminal has the size of that panel. All viewers share one size, because the terminal passes the raw output of the shell. This viewer shows the whole screen in smaller text, with the same line breaks as the other viewer. When the user types here, this panel sets the size, and the text gets its normal size again.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

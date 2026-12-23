@@ -11,7 +11,6 @@ export const lateAllowed = defineScreen({
   title: 'Allowed later',
   description:
     'Priya opened the workspace later and allowed the request of Cal. Cal sees the widget say Allowed for this session, and its line says that Priya answered and that a new turn told the agent. A line of the app follows at the end of the chat: "Priya Raman allowed PROD_DATABASE_URL for this session." It is not a message of Priya. The new turn runs for Cal, because a late answer acts for the sender of the turn that asked.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'secret-late-allowed' },
   useCasePaths: flow,

@@ -9,7 +9,6 @@ export const copyLink = defineScreen({
   title: 'Link copied',
   description:
     'In Saved carts, Cal pressed W-402 after the name in the header. The button copied the link of the workspace, and a note under it says "Link copied" for a moment. The label does not change, so nothing in the header moves. The note names the link, because the button shows the number, and Cal could think that it copied only the number. The label shows alone, without an icon. A pointer over it shows the hover fill of the plain buttons of the header, and the keyboard focus shows their focus ring. On a phone the label leads the line under the name, before the repository.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

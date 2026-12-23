@@ -9,7 +9,6 @@ export const retrying = defineScreen({
   title: 'Try again',
   description:
     'A member chose Try again after the failed first start. A new sandbox starts in the same workspace, and the chat shows each step of the start. The three messages wait in their order. The last one is the message that Priya sent during the error.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

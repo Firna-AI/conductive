@@ -9,7 +9,6 @@ export const skillTabNotices = defineScreen({
   title: 'Notices of the skill tab',
   description:
     'The read of the text runs. A spinner and "Opening the skill" take the place of the text. The header already shows the name and the agent, which the tab knows, and the description, from the list of skills that the workspace keeps. So it does not move when the text comes. The tab reads the text each time it shows, and again after each skills report while it shows, so a change of the skill shows without a reload. The saved states show the other notices: a skill that the list no longer holds, a text over the read limit, older cloud computer software, and a read that failed. A stopped cloud computer has its own page, app/skill-mentions/tab/stopped.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

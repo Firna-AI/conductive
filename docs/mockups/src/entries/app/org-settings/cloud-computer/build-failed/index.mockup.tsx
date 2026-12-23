@@ -9,7 +9,6 @@ export const buildFailed = defineScreen({
   title: 'Build failed',
   description:
     'The install script failed. The card shows the message that the app saved for the build, the end of the log, and Try again. Workspaces still start from the last good build, and the Settings link in the sidebar shows a dot.',
-  relatedDocs: [],
   movedFrom: 'app/repository-settings/update-failed',
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'computer', build: 'failed' },

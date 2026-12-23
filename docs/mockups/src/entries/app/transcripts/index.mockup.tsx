@@ -9,7 +9,6 @@ export const transcripts = defineScreen({
   title: 'Copy a transcript',
   description:
     'Transcript copied. Cal opened the menu of the Address autocomplete tab, which does not show, and chose Copy full transcript. The menu closed, and a toast at the bottom right says "Transcript copied". The clipboard holds the session as Markdown, with every fold open. Copy concise transcript copies it with each fold closed. The server builds the Markdown from the stored events, so a tab that never showed copies its whole session too. Untitled, the new session, stays the shown tab, so the chat in view does not change. On a phone, the menu was a sheet, and the toast spans the bottom of the screen.',
-  relatedDocs: ['docs/protocol/session-transcripts.md'],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, tab: 'new-session', copyTranscript: 'copied' },
   render: (props, context) => (

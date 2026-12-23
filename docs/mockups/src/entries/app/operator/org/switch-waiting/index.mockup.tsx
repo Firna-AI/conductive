@@ -9,7 +9,6 @@ export const operatorOrgSwitchWaiting = defineScreen({
   title: 'Switch that waits',
   description:
     'The operator switched Hexwave to e2b while the build of @vex-ops runs, and did not end that build. The Provider account box gives boat, the account of Hexwave, then e2b with the time and the operator of the switch, and the switch build, which waits for the build of @vex-ops. Hexwave stays on boat, and its new workspaces start there. Stop switch takes the place of Switch account. The workspaces count the build of @vex-ops as a build that runs now.',
-  relatedDocs: [],
   propSchema: operatorOrgSchema,
   props: { ...hexwavePage, switch: 'waits-for-build', build: 'running' },
   render: (props, context) => (

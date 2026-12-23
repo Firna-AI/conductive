@@ -9,7 +9,6 @@ export const standardSpeed = defineScreen({
   title: 'Standard speed',
   description:
     'Fast is on in the session of Checkout address autocomplete, and the trigger reads "Opus 5.5 High Fast". Claude reached its fast limit during the turn, so the turn ran at standard speed. The turn still finished, so it ends with its duration. Beside the duration, muted text with a gauge icon says "Standard speed · Fast limit reached", and the files of the turn follow under that line. The note stands beside the duration, which it explains, so the row of the files keeps its look. The line gives no time until the limit resets, because it stays in the chat after the reset. A fast turn that ran at fast speed, and a turn without fast mode, end as any turn does, as app/fast-mode/trigger and app/chat show.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

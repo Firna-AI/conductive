@@ -11,7 +11,6 @@ export const agentMark = defineComponent({
   title: 'Agent mark',
   description:
     'The mark of an agent: its two letters on a small tile, in the label font, in place of a brand logo. Menus of agents and models show it. Screen readers hear the name of the agent. Its own page shows the mark of Claude.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

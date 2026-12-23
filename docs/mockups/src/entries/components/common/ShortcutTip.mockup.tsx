@@ -27,7 +27,6 @@ export const shortcutTip = defineComponent({
   title: 'Shortcut tip',
   description:
     'The tooltip of a control whose command has a key, such as "Archive (⇧⌘A)". It draws no box, so the control keeps its place in the layout. A phone, a control that cannot take a click, and a command without a key give no tooltip. Its own page shows the tooltip without a control.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

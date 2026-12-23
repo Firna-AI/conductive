@@ -33,7 +33,6 @@ export const barButtons = defineComponent({
   title: 'Bar buttons',
   description:
     'The buttons of the pull request bar, the main action first. An agent action sends its fixed prompt, Merge merges as the viewer, Ready for review marks a draft ready as the viewer, Continue moves the workspace to a new branch, and Archive archives it at once. The main action takes the tint of the bar, and a bar without a tint shows the outline tone. On desktop, the tooltip of a button names the key of its command. Its own page shows Squash and merge.',
-  relatedDocs: ['docs/mockups/design-bar.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -96,7 +95,6 @@ export const barMessage = defineComponent({
   title: 'Bar message',
   description:
     'A message under the pull request bar, such as a refusal of GitHub. It tints its whole line, and its edges stay neutral. Another refusal of GitHub, of a merge or of Ready for review, leads to the pull request on GitHub, where GitHub names the reason. Its own page shows a merge that GitHub refused.',
-  relatedDocs: ['docs/mockups/design-bar.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -139,7 +137,6 @@ export const checksActions = defineComponent({
   title: 'Checks actions',
   description:
     'The actions of the pull request bar at the top of the Checks tab of a phone, with the message of the bar and its link to GitHub. The row above opens this tab, because a button cannot sit inside the link of the row. Its own page shows Squash and merge with Open on GitHub.',
-  relatedDocs: ['docs/mockups/design-bar.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

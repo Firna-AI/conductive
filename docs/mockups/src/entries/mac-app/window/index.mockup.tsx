@@ -6,7 +6,6 @@ export const macWindow = defineScreen({
   title: 'Window',
   description:
     'The Mac app in a normal window, on a workspace. The window has no title bar: the red, yellow, and green window buttons sit inset at the top left of the left panel, with the sidebar toggle beside them and back and forward at its right. The top bars of the app reach the top edge of the window. The top bars move the window, and their buttons do not. A phone view shows the same screen, smaller, because the app is for a Mac only.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

@@ -80,7 +80,6 @@ export const pendingInviteList = defineComponent({
   title: 'Pending invite list',
   description:
     'The org invitations that wait for the person signed in: each org with the email that it invited, and Accept invitation, which joins the org and opens it. The mark of an open invite stands in place of the org initials. A stacked list puts each Accept invitation under its text, at full width, as a phone needs. The app shares it. Its own page shows two invitations to Cal.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

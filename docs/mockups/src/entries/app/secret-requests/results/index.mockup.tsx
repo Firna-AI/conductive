@@ -9,7 +9,6 @@ export const secretResults = defineScreen({
   title: 'Results',
   description:
     'Cal allowed PROD_DATABASE_URL for this session while the agent waited. The card left the composer, and the run shows at its place in the chat: the secret, Allowed, the command that the agent says it will run, and "Allowed for this session by you". The tool call line of the agent above it says that the call ran. The agent gives the count and keeps working. The card shows no output and no duration, because the app gets neither. The approval lasts for the session, through each later turn and sender.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'secret-done' },
   render: (props, context) => (

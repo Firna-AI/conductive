@@ -7,7 +7,6 @@ export const unavailableServices = defineScreen({
   title: 'No services',
   description:
     'The report of the cloud computer holds no service yet. Under Services, one line asks the user to have the agent start a server as a service, and says that it keeps running after the agent replies. The line names no kind of cloud computer, so it stays true when a stop keeps the running programs in memory. Every detected server shows under Servers.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, services: 'empty' },
   render: (props, context) => (

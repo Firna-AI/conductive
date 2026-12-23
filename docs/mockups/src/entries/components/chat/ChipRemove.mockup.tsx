@@ -16,7 +16,6 @@ export const chipIconCell = defineComponent({
   title: 'Chip icon cell',
   description:
     'The cell of the icon at the start of a chip of a message box. While a pointer is over the cell, a × takes the place of the icon, and a press removes the chip. A keyboard reaches the cell only where it can focus, as for an attached file. A chip supplies its icon. Its own page shows the cell without an icon.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -64,7 +63,6 @@ export const chipEndRemove = defineComponent({
   title: 'Chip end remove',
   description:
     'The × at the end of a chip of a message box where no pointer hovers, as on a phone. It shows at all times there, and nowhere else. Its own page shows it with the touch sizes.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

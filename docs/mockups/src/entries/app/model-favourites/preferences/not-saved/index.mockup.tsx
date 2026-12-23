@@ -9,7 +9,6 @@ export const modelFavouritesNotSaved = defineScreen({
   title: 'Not saved',
   description:
     'Cal moved Sonnet 5.5 Medium to the top, and the save failed. The list keeps the saved order, and the error under it says "The change wasn\'t saved. Try again." A new move tries again. Each change saves at once, so the section has no Save. A failed save keeps the saved list, so the tab never shows favourites that the account does not hold.',
-  relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountGeneral, tab: 'preferences', save: 'favourites-failed' },
   render: (props, context) => (

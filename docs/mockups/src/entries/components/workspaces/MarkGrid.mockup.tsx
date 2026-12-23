@@ -22,7 +22,6 @@ export const markGrid = defineComponent({
   title: 'Mark grid',
   description:
     'The grid of the marks of a workspace: 3 × 3 small square cells in a 12 px box, in the colour of the text around it. The list mark and the status glyph give each cell its look. These pages light the cells of a shape and dim the rest. Its own page lights the ring, where the light of a working agent runs.',
-  relatedDocs: ['docs/mockups/design-marks.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

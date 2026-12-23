@@ -4,7 +4,6 @@ export const openAFileFromAnAnswer = defineUseCase({
   title: 'Open a file from an answer',
   description:
     'The agent names the files that it changed and used, and shows a screenshot of the result. The user opens the quoted lines of a file from a chip in the answer, then the screenshot from its picture.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/file-mentions/answers',

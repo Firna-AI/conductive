@@ -11,7 +11,6 @@ export const rightColumn = defineComponent({
   title: 'Right column',
   description:
     'The column beside the chat: the pull request bar, the file lists, and the tools panel below them. A handle on its inner edge resizes it, and a second handle on the top edge of the tools panel moves the split between the file lists and the tools. Without tools, the files part fills the column, as for an archived workspace. The screen supplies each part, so its own page shows the empty column.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

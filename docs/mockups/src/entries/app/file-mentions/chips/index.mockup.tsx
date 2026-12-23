@@ -11,7 +11,6 @@ export const fileMentionChips = defineScreen({
   title: 'File chips',
   description:
     'Cal picked a file and a folder from the list. Each shows as a chip in the text: the icon and the name, with a line between them. The title of a chip gives the whole path. The draft holds `@` and the path inside the repository, and the agent gets that text. Both agents start in the repository folder, so the path is exact. A chip is one unit of the text, and Backspace removes it whole. On a phone each chip ends with a ×, which removes it.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'file-chips' },
   useCasePaths: flow,

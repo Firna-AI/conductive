@@ -4,7 +4,6 @@ export const openALocalServer = defineUseCase({
   title: 'Open a local server',
   description:
     'The user opens a server of the cloud computer from the local address that an agent gives in its answer.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/chat/links/local-address',

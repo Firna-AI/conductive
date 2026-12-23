@@ -9,7 +9,6 @@ export const attachmentsFailed = defineScreen({
   title: 'Failed upload',
   description:
     'The upload of the screenshot failed. Its chip in the text has a rose fill and border, an alert icon, and "Failed" in place of its size. Try again in the chip uploads the same file again, and the removal of the chip takes the file off the message. Send waits until the user does one of the two, so no failure loses a file of the message. Try again takes the keyboard focus, because Backspace removes the chip but cannot upload it again. The log stays uploaded.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'upload-failed' },
   render: (props, context) => (

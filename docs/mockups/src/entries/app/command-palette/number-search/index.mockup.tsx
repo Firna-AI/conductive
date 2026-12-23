@@ -8,7 +8,6 @@ export const paletteNumberSearch = defineScreen({
   title: 'Search by number',
   description:
     'Cal types "W-395", the label that a teammate wrote in a message. Checkout address autocomplete is the only result, and its row shows W-395 before the name. Enter opens it. "395" alone finds the same row. A row shows the label only when the query matches it, so the other rows keep the layout of the list.',
-  relatedDocs: [],
   propSchema: commandPaletteSchema,
   props: { over: 'list', view: 'number' },
   render: (props, context) => (

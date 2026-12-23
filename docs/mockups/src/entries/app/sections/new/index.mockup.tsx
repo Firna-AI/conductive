@@ -20,7 +20,6 @@ export const sectionsNew = defineScreen({
   title: 'New section',
   description:
     'New section in the menu of Checkout opens a dialog over the list. Its Name field takes the focus. Enter or Create section creates the section directly below Checkout. Create section stays off until the name holds text. Cancel, Escape, or a click outside closes the dialog and creates nothing. A failure shows in the dialog, and the dialog keeps the name. On a phone the dialog opens as a sheet.',
-  relatedDocs: [],
   propSchema: newSectionSchema,
   props: { from: 'menu' },
   render: (props, context) => (

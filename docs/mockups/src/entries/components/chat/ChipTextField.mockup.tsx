@@ -10,7 +10,6 @@ export const chipTextField = defineComponent({
   title: 'Chip text field',
   description:
     'The text field of a message box that holds chips inside its text, with the font and the line height of the plain field. It grows with its text up to its most lines, then scrolls. On a phone its text is larger. A message box supplies its draft, so its own page shows the empty field.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

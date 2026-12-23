@@ -4,7 +4,6 @@ export const macCommand = defineUseCase({
   title: 'Run a command on a Mac',
   description:
     'An agent in the cloud asks to run a command on the Mac of the person who sent the message, and that person allows it in the Mac app.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/mac-commands',

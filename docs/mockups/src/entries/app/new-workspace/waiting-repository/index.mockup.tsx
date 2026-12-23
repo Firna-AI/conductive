@@ -9,7 +9,6 @@ export const waitingRepository = defineScreen({
   title: 'Waiting repository',
   description:
     'Cal, an admin of Acme, added acme/admin-dashboard on the Repositories tab and selected Done, which started a build. The open repository menu lists each chosen repository. acme/admin-dashboard keeps its place, off, with the note "Ready after the build". The form holds acme/storefront, the first ready repository, so Send stays on. A create in a waiting repository would fail, so the form picks the first ready one. The note says when the repository is ready: after the build that runs, after a build succeeds when the newest build failed, or after the next build. The phone opens the menu as a sheet.',
-  relatedDocs: [],
   propSchema: newWorkspaceSchema,
   props: {
     ...newWorkspaceForm,

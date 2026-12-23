@@ -73,7 +73,6 @@ export const statsNumbers = defineComponent({
   title: 'Stats numbers',
   description:
     'The Stats tab of the account with its numbers, for the person signed in: the tiles of the workspaces with the new ones of 7 days, the workspaces that run now, the automations, and the orgs, then the workspaces by state, and the charts of the new workspaces and of the automation runs of each day of the last 30 days. The app shares it. Its own page shows the numbers of Cal.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -109,7 +108,6 @@ export const statsLoading = defineComponent({
   title: 'Stats loading',
   description:
     'The first load of the Stats tab: the boxes and their titles in place, with placeholders where the numbers come, so that nothing moves when they arrive. The app shares it.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -127,7 +125,6 @@ export const statsFailed = defineComponent({
   title: 'Stats failed',
   description:
     'The numbers of the Stats tab could not load: a rose notice with Try again, which reads them again. It shows no number, because a count that did not load is not zero. The app shares it. Its own page shows the notice without its action.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

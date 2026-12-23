@@ -9,7 +9,6 @@ import {
 export const browserShortcutsLinux = defineScreen({
   title: 'Chrome on Linux',
   description: `The tab in a normal Chrome tab on Linux, with the keys of Windows and Linux. Windows and Linux share one keyboard in the account, so no command gets a default key for Linux alone. The app leaves to Chrome the keys that Chrome uses on Linux to select a tab or to open its address bar: Ctrl+1 to Ctrl+9, Alt+1 to Alt+9, Ctrl+L, Alt+D, and F6. It also leaves the keypad form of each digit key, such as Alt+Num 1. These keys are dimmed where a row shows them. Switch to org 1 to 9 show only dimmed keys, and the Switch to rows of the palette still reach each org. Open workspace 1 to 9 work through their second keys Alt+Shift+1 to Alt+Shift+9, and Focus the message field through Ctrl+Shift+L. Chrome also keeps Ctrl+N, Ctrl+T, Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, and Ctrl+Shift+Tab, as on Windows. The lines under the search field say that every key goes to the terminal while it has the focus, and that dimmed keys work in ${productName} installed from Chrome.`,
-  relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountShortcuts, host: 'chrome-linux' },
   render: (props, context) => (

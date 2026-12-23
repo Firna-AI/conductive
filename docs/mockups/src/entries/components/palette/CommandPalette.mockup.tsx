@@ -14,7 +14,6 @@ export const commandPalette = defineComponent({
   title: 'Command palette',
   description:
     'The command palette: one search for the workspaces of the org, the actions of the current page, and the settings. A desktop shows it as a dialog near the top of the window, over the dimmed app, and each command row ends with the first key of its command that works there. A phone shows the palette as a page, without keys. Its own page shows the All tab over the list of Acme.',
-  relatedDocs: ['docs/mockups/catalogue-palette.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -4,7 +4,6 @@ export const resumeWithPrograms = defineUseCase({
   title: 'Resume a workspace with its programs',
   description:
     'The idle stop kept the running programs of the cloud computer in memory. The user comes back, and the services go on where they were.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/shell/stopped/memory',

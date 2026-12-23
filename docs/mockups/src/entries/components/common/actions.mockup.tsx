@@ -34,7 +34,6 @@ export const actionButton = defineComponent({
   title: 'Action button',
   description:
     'The compact labelled button of the app: a Firna button in the dense control size, 40 px high on a phone. Its own page shows the secondary tone with an icon.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -115,7 +114,6 @@ export const iconButton = defineComponent({
   title: 'Icon button',
   description:
     'A compact icon-only button with a muted icon, for bars and toolbars, 40 px square on a phone. Its spoken name is its label.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

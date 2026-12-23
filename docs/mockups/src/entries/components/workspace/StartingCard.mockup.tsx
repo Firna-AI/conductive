@@ -14,7 +14,6 @@ export const startingCard = defineComponent({
   title: 'Starting card',
   description:
     'The start of a sandbox in the chat: a quiet card with a moving mark, then each step so far, with the time since the start. Its own page shows the start of a new workspace.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

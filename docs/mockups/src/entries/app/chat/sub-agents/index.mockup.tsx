@@ -9,11 +9,6 @@ export const chatSubAgents = defineScreen({
   title: 'Sub-agents at work',
   description:
     'The agent ended its reply, and its background work still runs, so the turn shows Working with its time. A sub-agent moves the address book: its run of tool calls is folded, so the line of the run shows a spinner. The newest run is open. Its Agent call says "Using Agent" with the task of the sub-agent and a spinner, and the muted line under it gives the current step, the count of steps, and a clock that moves. The watch of the checks of pull request #482 runs in the background, so its line says "Running" with a spinner until the checks end.',
-  relatedDocs: [
-    'docs/protocol/subagents-and-background-commands.md',
-    'docs/protocol/chat-and-events.md',
-    'docs/protocol/background-work.md',
-  ],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

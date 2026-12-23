@@ -9,7 +9,6 @@ export const repositoryOrder = defineScreen({
   title: 'Repository order',
   description:
     'Cal drags acme/marketing-site from the bottom of the list to the top. The row lifts under the pointer as a raised card, a faint copy stays in its place, and a line above acme/storefront shows where it lands. The drag looks like the drag of an org tile and of a workspace row, so every drag in the app looks the same. Escape ends the drag, and the order stays as it was. On a phone, a long press on the row lifts it, and the finger moves it in the same way. A drop saves the order at once, for the whole org, and starts no build, because the order is a setting of the app lists, not of the cloud computer.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'repositories', repositoryOrder: 'drag' },
   render: (props, context) => (

@@ -13,7 +13,6 @@ export const ownerPicker = defineComponent({
   title: 'Owner picker',
   description:
     'The owner of the open workspace in its header: the avatar and the name, or the avatar alone on a phone. An admin of the org picks another member from its menu, which a phone shows as a sheet instead. A member who is not an admin sees the owner without the menu. Its own page shows the picker of an admin.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

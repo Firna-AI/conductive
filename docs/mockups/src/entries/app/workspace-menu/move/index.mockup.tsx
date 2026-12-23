@@ -8,7 +8,6 @@ export const workspaceMenuMove = defineScreen({
   title: 'Move to section',
   description:
     'Move to section opens the sections of Acme beside the menu, with Checkout, the section of Apple Pay button, checked. Another section takes the workspace to its top, because a move from the menu has no place in that section. Checkout changes nothing. The collapsed Infra section is a choice too. On a phone the sheet shows the sections in place of the menu.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: { list: 'workspaces', menu: 'workspace-move', palette: 'closed' },
   render: (props, context) => (

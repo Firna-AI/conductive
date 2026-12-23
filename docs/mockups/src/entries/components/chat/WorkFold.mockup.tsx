@@ -75,7 +75,6 @@ export const workFold = defineComponent<typeof propSchema, [], Props>({
   title: 'Work fold',
   description:
     'The work of an ended turn before its answer, folded into one line, such as "11 tool calls, 2 messages", with the icons of the tool kinds. A command on the Mac, the card of a run with secrets, and a lost line fold with the work at their place, and add no count. A card names the person signed in as "you". The open fold lists the steps in order: a tool call as its call line, a message as its first words, a card as the card, and a lost line as the lost line. Its own page shows the closed fold of a finished turn.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema,
   props: { steps: work, state: 'closed', viewer: 'cal' },
   render: (props) => (

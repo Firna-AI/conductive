@@ -47,7 +47,6 @@ export const pullRequestBar = defineComponent({
   title: 'Pull request bar',
   description:
     'The pull request of the workspace branch at the top of the right column: its number, which opens it on GitHub, its checks and merge state in the tone of the state, and its main action. A branch without a pull request shows its target and Create pull request. A message, such as a refusal of GitHub, shows under the bar. Its own page shows a pull request that is ready to merge.',
-  relatedDocs: ['docs/mockups/design-bar.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -101,7 +100,6 @@ export const pullRequestRow = defineComponent({
   title: 'Pull request row',
   description:
     'The compact pull request row at the top of a workspace on a phone: the number and the state, in the tone of the state. It opens the Checks tab, whose top holds the actions of the bar. A branch without a pull request and without an action is not a link. Its own page shows a pull request that is ready to merge.',
-  relatedDocs: ['docs/mockups/design-bar.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

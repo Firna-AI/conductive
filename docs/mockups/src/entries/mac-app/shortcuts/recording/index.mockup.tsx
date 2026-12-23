@@ -6,7 +6,6 @@ export const macShortcutsRecording = defineScreen({
   title: 'Recording',
   description:
     'A press on ⌥⌘/ of Keyboard shortcuts starts the recorder in its place. The recorder asks for the keys, and the next keys that the person presses become the new shortcut. Remove, beside Cancel, takes ⌥⌘/ off Keyboard shortcuts. Remove is a button, not Backspace, so the person can see it. Cancel or Esc stops the recorder without a change, so Esc is a fixed shortcut.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

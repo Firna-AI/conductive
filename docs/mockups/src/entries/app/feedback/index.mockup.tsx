@@ -9,7 +9,6 @@ export const feedback = defineScreen({
   title: 'Feedback',
   description:
     'Cal chose Send feedback in the command palette over the list of Acme. The palette closed, and the Feedback dialog shows over the list. Cal wrote what went wrong and pasted a screenshot into the message box. The screenshot shows above the text as a chip with its name, its size, and Remove. Add screenshots opens the file picker, and a drop on the dialog adds a screenshot too. Two lines under the box say what the message also carries and where the team replies. On a computer, Enter sends, and Shift+Enter adds a line. On a phone the dialog is a sheet over the list. The dialog has no page address of its own. Cancel, Escape, or a press outside closes it and keeps the draft in the tab, so the next open shows it again.',
-  relatedDocs: [],
   propSchema: feedbackSchema,
   props: feedbackDraft,
   useCasePaths: ['user-flows/send-feedback'],

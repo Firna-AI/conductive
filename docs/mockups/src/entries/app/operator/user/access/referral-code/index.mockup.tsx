@@ -8,7 +8,6 @@ export const operatorUserAccessReferralCode = defineScreen({
   title: 'Referral code',
   description:
     '@tide-sam came in with the referral code of @dana-k, whose login opens her page. A user who came in by a referral has a referral code too, here with one use.',
-  relatedDocs: [],
   propSchema: operatorUserSchema,
   props: { page: 'referralCode', dialog: 'none' },
   render: (props, context) => (

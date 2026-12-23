@@ -4,7 +4,6 @@ export const useASkill = defineUseCase({
   title: 'Use a skill',
   description:
     'The user asks the agent to run a skill of the repository with `/`, and sends the message with the skill chip. Then the user opens the skill from the chip, to read the text that the agent reads.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/skill-mentions',

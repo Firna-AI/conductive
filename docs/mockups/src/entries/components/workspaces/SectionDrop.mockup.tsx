@@ -13,7 +13,6 @@ export const sectionDrop = defineComponent({
   title: 'Section drop',
   description:
     'Where a dragged section lands: a line in the gap between two sections, and the lifted header of the section under the pointer, with its name and its count, also while the section is open. The line takes no room, so the sections do not move while the drag lasts. Its own page shows Infra on its way to the second place.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

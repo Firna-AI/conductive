@@ -13,7 +13,6 @@ export const orgSwitcherSheet = defineComponent({
   title: 'Org switcher sheet',
   description:
     'The org switcher of a phone, which has no rail: every org in the order of the person, the current one checked, Create org, and the account. An operator also gets Operator under the account. A long press lifts an org: a faint copy stays at its place, a line marks where it lands, and a raised copy of its row follows the finger. Its own page shows the orgs of Cal with Acme open.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -68,7 +67,6 @@ export const sectionSheet = defineComponent({
   title: 'Section sheet',
   description:
     'The menu of a section as a phone shows it: a sheet with the name of the section and its actions. Its own page shows the menu of Checkout.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -83,7 +81,6 @@ export const workspaceMenuSheet = defineComponent({
   title: 'Workspace menu sheet',
   description:
     'The menu of a workspace row as a phone layout shows it: a sheet with the name of the workspace. A choice with a submenu, such as Move to section, shows its choices in the sheet in place of the menu. Its own page shows the menu of an admin.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

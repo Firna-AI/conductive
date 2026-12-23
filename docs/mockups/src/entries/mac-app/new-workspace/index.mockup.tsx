@@ -6,7 +6,6 @@ export const macNewWorkspace = defineScreen({
   title: 'New workspace',
   description:
     'Cal turned the Mac access switch on in the Capabilities of New workspace, in the Mac app. The switch is a choice of the draft, with no hint. The create makes the workspace, and then this Mac starts the grant until Stop for it, because a grant covers one workspace that exists. A switch-off before the create starts no grant, and agents of the new workspace can still ask, with a question on this Mac first. A browser shows no Mac access part, as app/new-workspace/capabilities shows.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

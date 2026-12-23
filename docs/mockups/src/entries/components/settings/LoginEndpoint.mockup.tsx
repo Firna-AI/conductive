@@ -12,7 +12,6 @@ export const loginEndpoint = defineComponent({
   title: 'Login endpoint',
   description:
     'The kind of a connected own endpoint login with the host of its endpoint, under the row of the login, such as "Own endpoint at proxy.example.com". The host says where the requests of the agent go. The account never shows the key or the full address. Its own page shows the endpoint of Claude.',
-  relatedDocs: ['docs/mockups/own-endpoint-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

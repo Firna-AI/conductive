@@ -20,7 +20,6 @@ export const repositoryNotice = defineComponent({
   title: 'Repository notice',
   description:
     'The notice of the repository changes that the org image does not hold yet, on the Repositories and Cloud computer tabs: a failed newest build, a build that runs for an added repository, with a spinner, or changes that wait for a build. An admin on the Repositories tab gets Try again or Build computer. A member reads who can act. It draws nothing when no change waits. Its own page shows an added repository that waits for a build, as an admin reads it.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -7,7 +7,6 @@ export const serviceResults = defineScreen({
   title: 'Results of a control',
   description:
     'The Stop of web failed. The toast names the service and gives the message of the server. web keeps running, and its menu works again, so the member can stop it again. The row shows the actual state from the report, not the state that the member asked for. A failed Restart shows its toast in the same way.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, serviceView: 'stop-failed' },
   render: (props, context) => (

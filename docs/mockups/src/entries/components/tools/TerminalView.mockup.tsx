@@ -17,7 +17,6 @@ export const terminalView = defineComponent({
   title: 'Terminal view',
   description:
     'A terminal session in its colours. With a prompt, the cursor waits after it; without one, the cursor follows the output of the running command, and an output that ended has none. A phone adds a row of the keys that its keyboard lacks. A link under the mouse pointer is underlined, with its hint below it. When the size that all viewers share is larger than the panel, the text gets smaller, and when it is smaller, empty space follows the screen. Its own page shows the tests of the workspace at its prompt.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -14,7 +14,6 @@ export const archivedGroup = defineComponent({
   title: 'Archived group',
   description:
     "The archived workspaces at the end of the list. The group is the app's own, not a section of the user, so it has no menu, and it stays collapsed with its count until the user opens it. While the app keeps the cloud computer of a workspace, its row offers Restore on hover, except in a suspended org. Its own page shows the group open in the sidebar of Acme.",
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -11,7 +11,6 @@ export const failureToast = defineComponent({
   title: 'Failure toast',
   description:
     'The toast that names a change that failed, such as a change of the list, with the message of the server: at the bottom right of the window, and at the bottom of a phone screen. Its own page shows a rename that failed.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

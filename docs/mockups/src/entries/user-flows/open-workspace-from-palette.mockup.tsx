@@ -4,7 +4,6 @@ export const openWorkspaceFromPalette = defineUseCase({
   title: 'Open a workspace from the palette',
   description:
     'The user finds a workspace by its name and opens it without the mouse.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/shell',

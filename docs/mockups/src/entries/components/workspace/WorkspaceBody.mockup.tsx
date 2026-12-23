@@ -11,7 +11,6 @@ export const workspaceBody = defineComponent({
   title: 'Workspace body',
   description:
     'The desktop workspace beside the sidebar: the centre column with its header, its tabs, and the open session or file, then the right column with the pull request, the file lists, and the tools. When the user hides the right column, the centre column takes its width. The screen supplies each part, so its own page shows the empty layout.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

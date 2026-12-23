@@ -9,7 +9,6 @@ export const revealSecret = defineScreen({
   title: 'Reveal a value',
   description:
     'Cal, an admin, chose Reveal on PROD_DATABASE_URL. Its value shows on a line of its own under the row, with Copy and Hide. The record of the row says "Revealed by you, just now". The other values stay hidden, and a second Reveal hides the first value. The list never holds a value, so the Worker returns only the value of this reveal, and the app records the admin and the time.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'secrets', secrets: 'revealed' },
   render: (props, context) => (

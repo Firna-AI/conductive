@@ -16,7 +16,6 @@ export const page = defineComponent({
   title: 'Page',
   description:
     'A page of the app with a header and a scrolling body. Desktop shows the title, the subtitle, a back link, and the actions in the header. A phone shows a back button in the header and the actions in a footer. Its own page shows a page with its title and subtitle and an empty body.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

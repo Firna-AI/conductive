@@ -5,7 +5,6 @@ export const archiveRemoved = defineScreen({
   title: 'Removed',
   description:
     'Postcode lookup for the shipping and billing forms, W-372, after its 14 days. A member archived it on 15 October, and on 29 October it left the list. No section and no Archived group holds it, so no row is selected, and the closed Archived group counts only the two workspaces of the last 14 days. The app deleted its cloud computer and keeps its chat, so its link and its chip still open it. The bar in place of the composer gives the day of the removal. It says that the workspace left the list, that its cloud computer is deleted, and that the chat is read-only. Nothing offers Restore. The panel of the files is Removed, and a phone shows only the chat. The app says removed, never deleted, for the workspace, because it keeps its data.',
-  relatedDocs: [],
   movedFrom: 'app/archive/deleted',
   propSchema: archiveSchema,
   props: { view: 'removed' },

@@ -31,7 +31,6 @@ export const composer = defineComponent({
   title: 'Composer',
   description:
     'The message box: the text, with a chip for each attached file at its place, then a bar with the attach button, the Capabilities icon, the model picker, and Send. A phone holds Attach files and Capabilities in the menu of one button, and shows Stop as its icon. The whole box takes a drop of files and shows the drop state while files hover over it. While a turn runs, a message steers the turn, and Stop ends it. Send waits for the uploads of the files. When a message spends the login of another member or the org login, a label after the picker names it. `@` opens the list of the files and folders above the box. Its own page shows an empty box.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

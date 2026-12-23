@@ -4,7 +4,6 @@ export const createAutomation = defineUseCase({
   title: 'Create an automation',
   description:
     'The user saves a prompt that runs an agent on a schedule, and starts its first run with Run now. The run opens a new workspace.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/automations',

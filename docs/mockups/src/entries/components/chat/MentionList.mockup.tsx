@@ -32,7 +32,6 @@ export const mentionList = defineComponent({
   title: 'Mention list',
   description:
     'The list of `@` above the message box, as wide as the box: the icon, the name, and the folder of each file or folder that matches. The list of `/` shows the name and the description of each skill in the same way, and `label` names its listbox. The row that Enter or Tab picks is highlighted. One line takes the place of the rows while the tree loads, when no tree is available, and when nothing matches. Its own page shows the matches of "addr".',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -118,7 +117,6 @@ export const mentionAnchor = defineComponent({
   title: 'Mention anchor',
   description:
     'The place of the list of `@`: just above the message box, over the chat. The composer supplies the list and the box, so its own page shows the empty place.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

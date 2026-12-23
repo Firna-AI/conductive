@@ -9,7 +9,6 @@ export const repositoriesChanged = defineScreen({
   title: 'Repositories changed',
   description:
     'Cal added acme/admin-dashboard on the Repositories tab and selected Done, which started a build. The notice under the intro says that acme/admin-dashboard is ready after the build, with a spinner and no button. On this tab the repository notice never has a button, also for an admin, because the build card under it has the same action. The notice shows only once the org has a cloud computer, because the notices of the first build cover the time before it. The card shows the build that runs, with its log. The install script did not change, so its notice does not show.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: {
     ...acmeSettings,

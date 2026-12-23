@@ -9,7 +9,6 @@ export const startFailedTimeLimit = defineScreen({
   title: 'First start time limit',
   description:
     'The first start of the new workspace did not finish within the 20-minute limit. The workspace stays with its chat and its queue. The bar names the limit with the message that the app saved for the start, and Try again starts a new sandbox. The composer under the bar takes more messages.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

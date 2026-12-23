@@ -22,7 +22,6 @@ export const fixedShortcuts = defineComponent({
   title: 'Fixed shortcuts',
   description:
     'The row of a fixed shortcut on the Keyboard shortcuts tab: its label and its keys, with no control. Among commands that a person can change, it adds the words Fixed shortcut. Its own page shows Esc in a group of fixed rows.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -57,7 +56,6 @@ export const commandShortcuts = defineComponent({
   title: 'Command shortcuts',
   description:
     'The row of a command on the Keyboard shortcuts tab, in its state: its shortcuts as buttons that record new keys, + to add one, and Reset after a change. While it records, the recorder takes the place of the pressed shortcut, with Remove and Cancel. A recorded shortcut that another command holds asks Replace or Cancel. A key that a normal browser tab keeps is dimmed. Its own page shows Keyboard shortcuts with its default key.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

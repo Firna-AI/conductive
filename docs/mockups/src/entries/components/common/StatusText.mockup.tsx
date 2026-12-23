@@ -25,7 +25,6 @@ export const statusText = defineComponent({
   title: 'Status text',
   description:
     'A state as a small glyph and a word, so that the state never depends on colour alone: a spinner while busy, an icon, or a dot. Its own page shows a success dot.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

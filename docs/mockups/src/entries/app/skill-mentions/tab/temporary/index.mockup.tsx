@@ -9,7 +9,6 @@ export const skillTabTemporary = defineScreen({
   title: 'Temporary skill tab',
   description:
     'Before, a press on README.md in All files opened it in the temporary tab, and + then started a new session, whose tab opened after it. Now Cal pressed the chip plans in Address autocomplete. The skill opens in the temporary tab, in the place of README.md, before Untitled, and README.md leaves the row. A skill and a file share the temporary tab, because a press on a chip is a quick look. The next press on a file, a diff, or another skill replaces the skill in the same way. While the skill tab shows, Escape closes it, as its Close does. On a phone, the skill takes the place of README.md as the page of the Files tab.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

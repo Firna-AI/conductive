@@ -23,7 +23,6 @@ export const workspaceRow = defineComponent({
   title: 'Workspace row',
   description:
     'One workspace on one line of the list: its list mark, its name, and the time since its last activity. A bold name is output that the user has not read, and a dim name a stopped sandbox. The action of the row, Archive or Restore, covers the time on hover. A nested row indents under the rows of its tree, and a row of a tree draws the guide lines of its tree. A drag lifts the row and leaves a faint copy behind, and a lifted row of a tree shows the count of the rows that move with it in place of its time. A right click opens its menu at the pointer, and Rename puts a field in place of the name. Its own page shows the row of the open workspace in the sidebar while its agent works.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

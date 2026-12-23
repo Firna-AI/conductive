@@ -21,7 +21,6 @@ export const statsTab = defineComponent({
   title: 'Stats tab',
   description:
     'The Stats tab of the account in a state of its numbers: shown, the first load with placeholders, a read that failed with Try again, or a new account whose counts are all zero. A phone draws narrow charts. Its own page shows the numbers of Cal.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

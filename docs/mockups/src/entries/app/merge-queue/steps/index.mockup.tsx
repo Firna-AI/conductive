@@ -8,7 +8,6 @@ export const mergeQueueSteps = defineScreen({
   title: 'Steps of a merge',
   description:
     'The queue merges Apple Pay button, place 2, and GitHub lands Upgrade to Next.js 16, place 1, with it in one step. Both rows keep the still green mark of a pull request that is ready to merge, and the bar of each says "Merging into main", as app/banner/merge-queue/merge/merging shows. Checkout address autocomplete, place 3, waits for its checks: a light runs around its grey mark. Fix flaky cart test, place 4, failed its checks. The queue sends it no fix turn, so no light runs around its red mark: no agent works on it. It stays on the line in its place, and its bar shows Fix checks, as outside the queue. The layers before it merge without it.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: {
     list: 'workspaces',

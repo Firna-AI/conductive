@@ -8,7 +8,6 @@ export const workspaceMenuReassign = defineScreen({
   title: 'Reassign to',
   description:
     'Reassign to opens the members of Acme beside the menu, with Cal, the owner of Apple Pay button, checked, and the note that each session keeps its agent login. These are the choices of the owner in the header of a workspace. A new owner does not stop the cloud computer. On a phone the sheet shows the members in place of the menu.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: { list: 'workspaces', menu: 'workspace-reassign', palette: 'closed' },
   render: (props, context) => (

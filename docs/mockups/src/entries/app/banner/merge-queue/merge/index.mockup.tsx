@@ -9,7 +9,6 @@ export const bannerMergeQueueMerge = defineScreen({
   title: 'Merge through the queue',
   description:
     'Checkout address autocomplete is place 3 of 3, and each of the three layers is in the GitHub stack and ready to merge. So the bar offers "Merge with 2 ahead": the click asks the queue to merge up to #482 as its next step, and GitHub lands #476 and #479 with it, into main. Merge shows only while each layer up to #482 is in the GitHub stack and ready, so one click never lands more, or into another branch, than the bar shows.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...checksWorkspace, banner: 'ready-to-merge', queue: 'merge' },
   render: (props, context) => (

@@ -8,7 +8,6 @@ export const workspaceMenuRename = defineScreen({
   title: 'Rename a workspace',
   description:
     'Rename turns the name of Apple Pay button into a field in its row, with the name selected, so typing replaces it. Enter or a click outside the field saves the name, and Escape keeps the old one. An empty or unchanged name saves nothing. The branch takes the new name only until the sandbox creates the branch, and then keeps its name. A workspace that shows Untitled starts with an empty field. On a phone the field shows in the row of the list.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: { list: 'workspaces', menu: 'workspace-rename', palette: 'closed' },
   render: (props, context) => (

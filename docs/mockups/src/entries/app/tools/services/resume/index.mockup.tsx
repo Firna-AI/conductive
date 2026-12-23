@@ -9,7 +9,6 @@ export const servicesAfterResume = defineScreen({
   title: 'Services after a resume',
   description:
     'The cloud computer stopped after a time without use, and the stop kept its running programs in memory. Opening the workspace resumed it, and each service from before the stop goes on: storybook, web, and worker show Running, with the time of a start before the stop, and their ports. seed keeps the record of its run, which ended before the stop. Show log reads each log with the output from before the stop, and the menu holds Restart and Stop, as before. Nothing ends the process of a service in such a stop, so the rows need no new words. A run that went on keeps the values of its own start, and a Restart of the service gives it the values of now. The Preview tab of port 3000 shows the page of the same run. The variants show the Preview tool while such a stop lasts, and the empty list after a resume that follows a stop that ended every program.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, services: 'kept', lastStop: 'memory' },
   useCasePaths: resumeFlow,

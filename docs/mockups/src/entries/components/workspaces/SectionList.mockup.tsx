@@ -42,7 +42,6 @@ export const sectionList = defineComponent({
   title: 'Section list',
   description:
     'The sections of the org, with the Merge queue group first when it has entries and the Archived group at the end. A collapsed section shows its header and count. It also shows the open workspace when that row belongs to the section. A workspace moves to another section by drag and drop, and a section moves by a drag of its header. The sidebar uses compact rows, and the list page taller rows for touch. Its own page shows the sections of Acme in the sidebar.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

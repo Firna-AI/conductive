@@ -14,7 +14,6 @@ export const commandLine = defineComponent({
   title: 'Command line',
   description:
     'The exact command that the agent asks to run on a Mac, after a muted shell prompt, in the colours of a shell. A long command wraps.',
-  relatedDocs: ['docs/mockups/mac-app.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -34,7 +33,6 @@ export const commandStatus = defineComponent({
   title: 'Command status',
   description:
     'The state of a command on the Mac, as a glyph and a word: Waiting for approval with a spinner, Denied, Done with its time, Mac not available, or Mac access off. Its own page shows a command that waits.',
-  relatedDocs: ['docs/mockups/mac-app.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -85,7 +83,6 @@ export const macCommand = defineComponent({
   title: 'Mac command',
   description:
     'A command that the agent asked to run on the Mac of the person who sent the turn, at its place in the chat: the Mac, the state, the command, its folder and its time limit, and the output once it ran. A denied command, a Mac that is not available, and a request that the workspace refused because Mac access is off say what happened under the command. Its own page shows a command that ran.',
-  relatedDocs: ['docs/mockups/mac-app.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

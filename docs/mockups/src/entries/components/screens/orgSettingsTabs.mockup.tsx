@@ -12,7 +12,6 @@ export const tabBody = defineComponent({
   title: 'Tab body',
   description:
     'The body of the open tab of the org settings in a state: General with the org and Delete org, Repositories with the repository notice and the chosen repositories in their order, with Edit, or the whole list while an admin edits it, Cloud computer, Agents, Skills, Secrets, or Members. A member who is not an admin, and everyone in a suspended org, reads the settings without edit fields and actions. Its own page shows General of Acme for an admin.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

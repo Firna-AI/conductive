@@ -9,7 +9,6 @@ export const suspendedOrgWorkspace = defineScreen({
   title: 'Workspace of a suspended org',
   description:
     "Cal, an admin of Acme, opens a workspace after the operator suspended Acme. The chat history stays. The session tabs still close and reopen from the history, so every chat stays readable. The bar in place of the composer shows the refused start with the words of the org: the org is suspended, and questions go to the abuse address. The bar promises only the chat history, because the disk can expire while the org is suspended. The files and the tools say that the sandbox can't start. Cal cannot send a message, start or rename a session, change the owner, or archive the workspace.",
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, sandbox: 'refused', org: 'suspended' },
   render: (props, context) => (

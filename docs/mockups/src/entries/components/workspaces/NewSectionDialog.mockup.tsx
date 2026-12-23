@@ -12,7 +12,6 @@ export const newSectionDialog = defineComponent({
   title: 'New section dialog',
   description:
     'The dialog of New section, which asks for the name of the section: its Name field, then Cancel and Create section. Create section stays off until the name holds text. A failed create shows its message below the field, and the dialog keeps the name. On a phone the dialog opens as a sheet. Its own page shows the dialog with a name.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -15,7 +15,6 @@ export const memberList = defineComponent({
   title: 'Member list',
   description:
     'The members of an org with their roles and the count of the workspaces that each one owns, then the open invites. An admin changes the role of a member, removes a member, and cancels an invite. Nobody removes themselves here. Its own page shows the members of Acme as Cal, an admin, sees them.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

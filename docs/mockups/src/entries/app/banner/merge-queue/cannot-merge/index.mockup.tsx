@@ -9,7 +9,6 @@ export const bannerMergeQueueCannotMerge = defineScreen({
   title: 'An entry that cannot merge',
   description:
     'Two checks of #482 failed. Checkout address autocomplete keeps its place, 2 of 3, in the queue of acme/storefront. The queue sends no fix turn: the bar shows Fix checks, as outside the queue, and the line under the bar says "Place 2 of 3 in the merge queue. The queue waits for its checks." Remove from queue ends the line, for a member who prefers to take the pull request out of the queue. The entry is still queued, so the bar offers no Add to merge queue. In the sidebar, its row stays on the line between Upgrade to Next.js 16 and Apple Pay button, with its red mark. Upgrade to Next.js 16, place 1, can still merge, and Apple Pay button, place 3, waits for #482. On a phone the compact row says Queue 2 of 3, and the line stands at the top of the Checks tab.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...checksWorkspace,

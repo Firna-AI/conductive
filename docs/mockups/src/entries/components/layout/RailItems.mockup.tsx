@@ -17,7 +17,6 @@ export const railLink = defineComponent({
   title: 'Rail link',
   description:
     'A link of the org rail, such as Create org, Operator, or the account: a 34 px square with its content, in a filled pill when it is the current page. Its own page shows a link that is not the current page.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -59,7 +58,6 @@ export const railTile = defineComponent({
   title: 'Rail tile',
   description:
     'The square of an org in the rail: its initials on a 26 px tile, in the accent when the org is open. Its own page shows the tile of the open org.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -87,7 +85,6 @@ export const orgItem = defineComponent({
   title: 'Org item',
   description:
     'The tile of an org in the rail: a link to the org, its name and its key beside it on hover, and the menu of a right click at the pointer. A tile in the middle of a drag stays as a faint copy, which links nowhere. While the sidebar hides, the link of the open org says whether its workspace list is open as a popover. Its own page shows the tile of the open org. The name, the key, and the menu lie beside the narrow rail, so the pages of the org rail show them.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

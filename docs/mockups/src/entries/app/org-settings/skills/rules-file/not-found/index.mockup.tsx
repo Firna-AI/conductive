@@ -9,7 +9,6 @@ export const orgSkillsRulesNotFound = defineScreen({
   title: 'Rules file not found',
   description:
     'Cal saved global/AGENT.md, with a typo. The field keeps the saved path, and Save repository is off. Under the trust switch, a notice with a crossed-out file says "global/AGENT.md was not found", that the repository has no file at this path, so agents get no rules from it, and that Cal can check the path, then save. The 12 skills follow it. Save still stores the path, because the app does not refuse a value at Save, and the notice warns instead. The notice is neutral, because the lookup worked and only the value needs a change.',
-  relatedDocs: [],
   movedFrom: 'app/org-settings/cloud-computer/skills/rules-file/not-found',
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'skills', skillsRules: 'not-found' },

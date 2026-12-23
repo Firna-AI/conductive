@@ -26,7 +26,6 @@ export const serverList = defineComponent({
   title: 'Server list',
   description:
     'The port form of the Preview tool with the servers of the sandbox: a button for each server with its port, its name, and its folder, then the smaller Other port row. A folder that does not fit keeps its end. The list scrolls when it does not fit. On desktop a click shows the Preview tab of the port, and the row of the shown tab is the current one. Its own page shows the servers that the runner detects.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -66,7 +65,6 @@ export const portMessage = defineComponent({
   title: 'Port message',
   description:
     'The port form of the Preview tool without a list: the port field and Open preview under a short message. The message asks for a server when the runner reports none. Its own page shows that message.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

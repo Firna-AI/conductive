@@ -9,7 +9,6 @@ export const chatGptSignIn = defineComponent({
   title: 'ChatGPT sign-in',
   description:
     'The ChatGPT sign-in of Codex in its Connect form, by step. Before the start, the words name the setting of ChatGPT that must be on, with its link. Get a code shows a one-time code in large type and the link to the page of OpenAI, while the page waits. An expired code offers Get a new code. A refused sign-in names the setting with its link. Cancel shows when the form can close. Its own page shows the step before the start.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

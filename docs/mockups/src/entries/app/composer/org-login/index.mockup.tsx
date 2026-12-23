@@ -9,7 +9,6 @@ export const composerOrgLogin = defineScreen({
   title: 'Org login',
   description:
     'Cal started Address autocomplete while the org login of Acme served his new sessions, so the session runs on that login. A session keeps the login of its first message, so the prompt cache stays. Cal writes a message while his turn runs. The bar of the composer box says "Acme\'s login" after the model picker, also for Cal, who started the session. Every member of Acme sees the same label in this session, because the org login is no member\'s own login. Each message runs on the org login. On a phone, when the bar is too narrow, the effort of the picker gives way first, then the name, each with an ellipsis.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

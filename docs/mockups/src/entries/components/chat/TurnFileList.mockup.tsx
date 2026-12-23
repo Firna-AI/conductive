@@ -26,7 +26,6 @@ export const turnFileList = defineComponent({
   title: 'Turn file list',
   description:
     'The list of the files that a turn changed. It shows the first 8 chips on desktop and the first 5 on a phone, then a button that shows the rest. The files that the runner did not list follow as plain text after the last chip. Its own page shows the files of the turn of Checkout address autocomplete.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

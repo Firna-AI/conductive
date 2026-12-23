@@ -17,7 +17,6 @@ export const terminalTabs = defineComponent({
   title: 'Terminal tabs',
   description:
     'The terminals of a workspace, as a row of tabs above the shown terminal, with + for a new terminal at its end. Each terminal closes, except the last one. At the limit of 10 terminals the + is off, and a line under the row says how to open another. A row whose tabs do not fit scrolls sideways. Its own page shows three terminals with the second one shown.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

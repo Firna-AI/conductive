@@ -9,7 +9,6 @@ export const stopService = defineScreen({
   title: 'Stop a service',
   description:
     'Stop in the menu of web asks "Stop web?" first, because the stop ends the service for everyone in the workspace. Desktop shows a dialog, and a phone shows a sheet. Cancel changes nothing. Stop names the run that the list shows, so a Stop for a run that already ended changes nothing.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...servicesWorkspace, serviceView: 'stop' },
   useCasePaths: flow,

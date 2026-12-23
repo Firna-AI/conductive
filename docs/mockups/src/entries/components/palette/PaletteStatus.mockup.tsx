@@ -9,7 +9,6 @@ export const paletteStatusPart = defineComponent({
   title: 'Palette status part',
   description:
     'The status part, which stands first in the results of the palette in place of the workspace groups: a spinner while their data loads, or the notice of a read that failed, with Try again. Try again shows the tab with its data for an empty field. Its own page shows a workspace list that did not load.',
-  relatedDocs: ['docs/mockups/catalogue-palette.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

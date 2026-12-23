@@ -19,7 +19,6 @@ export const firstBuildNotice = defineComponent({
   title: 'First build notice',
   description:
     'The notice over the composer of New workspace while the org has no good image: its first build runs, failed, or never started. Send stays off until a build succeeds. Only an admin gets the link to the Cloud computer tab, and a member reads who can act. Its own page shows the build that runs, as an admin sees it.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -8,7 +8,6 @@ export const operatorWaitlist = defineScreen({
   title: 'Waitlist',
   description:
     'The Waitlist tab lists the people who wait for app access, oldest first, 20 at a time with Show more. Each row gives an initials disc, the GitHub login as a link to the GitHub profile, the name, the age of the GitHub account, the join day, and Approve. The GitHub profile and the age of the account let the operator judge a person. The row shows no picture and no email address, so the section holds the least personal data. A phone gives the age under the name, and leaves out the join day, as the Users tab leaves out its columns. The search finds a person who waits by GitHub login, name, or numeric GitHub ID. The list leaves out a suspended person, whose page shows Lift.',
-  relatedDocs: [],
   propSchema: operatorWaitlistSchema,
   props: { list: 'oldest', dialog: 'none', signUps: 'open', waitlist: 'on' },
   render: (props, context) => (

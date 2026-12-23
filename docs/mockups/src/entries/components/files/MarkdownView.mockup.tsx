@@ -106,10 +106,6 @@ export const markdownView = defineComponent({
   title: 'Markdown view',
   description:
     'A Markdown file, rendered as formatted text: its headings, paragraphs, lists, code blocks, tables, quotes, and rules, with inline code, images as links, bold text, emphasis, strikethrough, and line breaks. A task item shows its check box. A code block with the fence label of a known language shows the colours of a file tab of that language, and a block without a label stays plain. Its own page shows the README of Storefront, with a TypeScript block in colour.',
-  relatedDocs: [
-    'docs/mockups/catalogue-attachments-and-files.md',
-    'docs/mockups/design-markdown.md',
-  ],
   propSchema: {
     type: 'object',
     additionalProperties: false,

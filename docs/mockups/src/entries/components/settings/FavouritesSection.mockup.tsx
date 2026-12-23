@@ -22,7 +22,6 @@ export const favouritesSection = defineComponent({
   title: 'Favourites section',
   description:
     'The Favourites section of Preferences: up to five favourites, which the model menu lists first, in this order. Each row has a handle, the picker of the favourite, whose menu starts with All models, and × to remove it. Each change saves at once. Add a favourite opens the list of every model below the button on a computer, and a phone opens it in a sheet. It is off while the list holds five. A favourite on a model that the pickers of the member leave out shows greyed, with a line that says why. With no favourite, a muted line takes the place of the list. Its own page shows the five favourites of Cal.',
-  relatedDocs: ['docs/mockups/design-model-menu.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -83,7 +82,6 @@ export const addFavouriteSheet = defineComponent({
   title: 'Add favourite sheet',
   description:
     'The list of Add a favourite in a phone sheet: every model in the groups of All models, with no mark, no efforts, and no Fast row. The list is a menu of the Favourites section, not a model picker, so it stays a sheet on a phone. The pointer is on Opus 5.5. Its own page shows each model of the app.',
-  relatedDocs: ['docs/mockups/design-model-menu.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

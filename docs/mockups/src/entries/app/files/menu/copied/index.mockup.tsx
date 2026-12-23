@@ -9,7 +9,6 @@ export const filesMenuCopied = defineScreen({
   title: 'Path copied',
   description:
     'Cal chose Copy path in the menu of AddressForm.tsx. The menu closed, and a toast at the bottom right says "Path copied". The menu closes at the press, so a toast gives the result, as for Copy link, which says "Link copied". The clipboard holds src/app/checkout/AddressForm.tsx. The copy runs during the press, so the Mac app copies too. The focus went back to the row, and the shown tab stays as it is. On a phone, the sheet closed, and the toast spans the bottom of the screen.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

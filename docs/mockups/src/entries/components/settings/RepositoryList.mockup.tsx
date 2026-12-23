@@ -24,7 +24,6 @@ export const repositoryList = defineComponent({
   title: 'Repository list',
   description:
     'The repositories that the shared GitHub App can reach, by name, with a search field: each with its description, and Added with Remove, or Add. A note under the list links to Manage access. When the app reaches no repository, the list asks for access. Its own page shows the repositories of Acme for an admin.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

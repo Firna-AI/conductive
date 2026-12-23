@@ -9,7 +9,6 @@ export const stackedStart = defineScreen({
   title: 'Stacked workspace',
   description:
     'Saved carts after a start from calummoore/checkout-autocomplete that targets it. The workspace has its own branch, calummoore/lisbon-7k2q, and the agent works on the first message. The pull request bar names the branch and its base, calummoore/lisbon-7k2q → calummoore/checkout-autocomplete, with No commits yet. Changes and Create PR compare with that base, so the later pull request holds only the new work. On a phone the row says No commits yet, and the top of the Checks tab names the same branches, as the create-pr variant shows.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

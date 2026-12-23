@@ -9,7 +9,6 @@ export const terminalTabs = defineScreen({
   title: 'One terminal',
   description:
     'A workspace starts with one terminal, Terminal 1, here running the dev server. Its tab has no close button, because the Terminal tool always keeps a terminal. To get a new shell there, the user types exit, and the next connection opens a new shell. The + at the end of the row opens Terminal 2. The row shows also with one terminal, so the + is always in the same place.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

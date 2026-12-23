@@ -8,7 +8,6 @@ export const progressLine = defineComponent({
   title: 'Progress line',
   description:
     'The muted line under a call that runs a sub-agent: the current step, the count of steps, and a clock that moves while the sub-agent works. Once the sub-agent ends, it keeps the count and the duration. Its own page shows a sub-agent that works.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

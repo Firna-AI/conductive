@@ -6,7 +6,6 @@ export const macShortcutsSearch = defineScreen({
   title: 'Search',
   description:
     'A search for “tab” keeps each row whose label or words hold the word, in its group: Previous tab, Next tab, Close tab, Reopen closed session, and the fixed Close the temporary tab and Open the menu of a focused tab in Navigation, New session in Chat, and the fixed Switch the palette tab in Menus and palette. Reopen closed session and New session match by their words, which the rows do not show. The other groups hide. Each row keeps its shortcuts and its controls, so a press on a shortcut still records new keys. The search uses the matcher of the palette, so the two searches agree. It takes no keys, because a text field cannot type ⌘ or ⌥.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

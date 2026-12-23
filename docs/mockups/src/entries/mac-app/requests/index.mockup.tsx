@@ -6,7 +6,6 @@ export const macRequests = defineScreen({
   title: 'Many requests',
   description:
     'An agent asked to run four commands on this Mac, and the first is a long script. The requests wait in a region just above the composer, which takes at most 40% of the window. The region scrolls, and its edge fades where it cuts a request, so the transcript and the composer stay in view. The arrow beside Allow opens its menu in the top layer, so the region never cuts it. The keyboard scrolls the region from any of its controls.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

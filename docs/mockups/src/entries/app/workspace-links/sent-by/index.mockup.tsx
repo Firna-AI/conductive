@@ -11,7 +11,6 @@ export const sentBy = defineScreen({
   title: 'Sent by an agent',
   description:
     'In Checkout address autocomplete, the agent of the second session, Debounce the address lookups to 250 ms, sent a message to the first session, Address autocomplete. The message shows as a message of Cal, whose message started the turn of that agent, so the GitHub token of Cal serves the turn. Its text ends with a blank line, a line of three dashes, and a line that starts with "Sent by:". The app adds these lines. They come at the end, so the first line of a first message still gives the title of its session. The link of the sending session in the last line shows as a session chip: the list mark and the label of the workspace, the icon of a session tab, and the title of the session. The message starts a turn, and the agent of Address autocomplete works on it. A press on the chip shows the second session. The variant shows a message from a session of another workspace.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

@@ -14,7 +14,6 @@ export const workspaceTabs = defineComponent({
   title: 'Workspace tabs',
   description:
     'The tabs of the centre column: the agent sessions and the open files and diffs in the order that the user gave them, + for a new session on the same branch and cloud computer, and the clock of the session history. Every tab closes, and a right click opens its menu. A row whose tabs do not fit scrolls to the tab that it keeps in view, with a fade. On a phone the current tab shrinks too, so that every tab keeps some of its title. Its own page shows the two sessions and the code file of Checkout address autocomplete.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -9,7 +9,6 @@ export const filesTemporary = defineScreen({
   title: 'Temporary tab',
   description:
     'The user pressed README.md in All files, so it opens in the temporary tab at the end of the row. The app has one temporary tab, so a glance at a file leaves no tab that the user must close. Its title shows in italics, and nothing else on the tab changes. The next press on a file, a diff, or a skill replaces it, as app/skill-mentions/tab/temporary shows. While it shows, Escape closes it, as its Close does, unless a menu, a dialog, a drag, or a text field takes the key. useAddressAutocomplete.ts is a kept tab, so its title stays upright. A screen reader hears "README.md, temporary", because the italics carry the state only for the eye. The word comes after the name, so the name still starts with the file. On a phone, README.md opens as a page of the Files tab, because a phone row shows no file tabs.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

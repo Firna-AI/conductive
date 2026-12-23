@@ -4,7 +4,6 @@ export const createWorkspaceDialog = defineUseCase({
   title: 'Create a workspace in the dialog',
   description:
     'The user lets New workspace open as a dialog, then starts a new task from an open workspace without leaving it first.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/account/preferences',

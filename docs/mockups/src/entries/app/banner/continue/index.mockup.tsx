@@ -9,7 +9,6 @@ export const continueAfterMerge = defineScreen({
   title: 'Continue',
   description:
     'Cal pressed Continue after the merge, and its check found local work. The question lists it: the changed files move to the new branch, and the commit that no remote branch holds stays on its local branch. Continue anyway goes on, and Cancel keeps the workspace on its branch. On a phone the question is a sheet. The check counts the commits of every local branch, so a commit left by an earlier Continue still shows. Without local work, Continue starts at once.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...checksWorkspace,

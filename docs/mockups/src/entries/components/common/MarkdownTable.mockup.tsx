@@ -58,7 +58,6 @@ export const markdownTable = defineComponent<typeof propSchema, [], Props>({
   title: 'Markdown table',
   description:
     'A Markdown table as a native table, in the look that the replies of the chat and the file preview share. A table wider than its place scrolls sideways inside its box. Its own page shows a table of the file preview, with inline code.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema,
   props: {
     head: ['Command', 'What it does'],

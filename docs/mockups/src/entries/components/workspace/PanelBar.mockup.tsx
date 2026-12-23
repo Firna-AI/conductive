@@ -11,7 +11,6 @@ export const panelBar = defineComponent({
   title: 'Panel bar',
   description:
     'The bar at the top of a panel of the right column: its tabs, then its actions at the end. The panel supplies its tabs and its actions, so its own page shows the empty bar.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

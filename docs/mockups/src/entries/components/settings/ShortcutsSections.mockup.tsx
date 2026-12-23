@@ -13,7 +13,6 @@ export const shortcutsTab = defineComponent({
   title: 'Shortcuts tab',
   description:
     'The Keyboard shortcuts tab of the account on a host: a search field, the lines about the keys, and each command with its shortcuts in the groups of Conductor. A press on a shortcut, on +, or on Add shortcut records the next keys, and each change saves at once. A changed row shows Reset. A group of fixed shortcuts says so under its title. In a normal browser tab, a key that the browser keeps is dimmed. Its own page shows the default keys in a normal Chrome tab on a Mac.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

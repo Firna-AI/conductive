@@ -4,7 +4,6 @@ export const restartAService = defineUseCase({
   title: 'Restart a service',
   description:
     'The user restarts web from the Preview tool, and its preview stays open.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/tools/services',

@@ -9,7 +9,6 @@ export const repositoryChange = defineScreen({
   title: 'Change the repository',
   description:
     'Cal opens the repository in the header of Checkout address autocomplete, which works in acme/storefront. The menu lists only the repositories that Acme chose, with a check on acme/storefront. On a phone the repository sits in the line under the name, and the menu is a sheet. Every member can change the repository, as for Continue.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...checksWorkspace,

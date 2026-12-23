@@ -8,7 +8,6 @@ export const operatorCodes = defineScreen({
   title: 'Invite codes',
   description:
     'The Invite codes tab. Sign-ups at the top say that the waitlist is on, and that invite codes, referral codes, and org invitations let new people in, with Turn off the waitlist and Pause sign-ups. The box names the state of the waitlist, so it never says Open while new people wait. The search finds a code by its text, an invite code by its label, and a referral code by the GitHub login of its owner. The list gives each invite code, newest first: its label, who made it and the day, the code with Copy, its uses, and its state: Active, Used up, or Disabled. A code that still works also has Copy join link and Disable. New code in the header makes a code. The app makes each code at random from 10 characters without look-alike characters, so nobody can guess one. The child pages show New code, Disable, the search, the pause, and the waitlist switch.',
-  relatedDocs: [],
   propSchema: operatorCodesSchema,
   props: { list: 'newest', dialog: 'none', signUps: 'open', waitlist: 'on' },
   render: (props, context) => (

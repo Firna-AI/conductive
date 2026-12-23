@@ -10,7 +10,6 @@ export const chipCopyText = defineComponent({
   title: 'Chip copy text',
   description:
     'The text that a copy of a chip gives, such as its mention `@src/app/checkout/useAddressAutocomplete.ts`. It shows only while a copy of chat text runs, when the chips show it in place of their look, so the copy of the browser gives that text. A screen reader never reads it. A view draws no copy, so its own page shows nothing.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

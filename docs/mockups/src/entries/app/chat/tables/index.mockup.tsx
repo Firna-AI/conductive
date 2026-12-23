@@ -9,10 +9,6 @@ export const chatTables = defineScreen({
   title: 'Tables in replies',
   description:
     'The agent answers with a table between two paragraphs: the resources of its cloud computer. The table has a header row on a raised fill and one thin line between cells, as in the Markdown preview of a file. A cell keeps its inline code, such as `/home`. The table is a native table, so a screen reader reads its rows and columns. The text before and after the table keeps the width of the chat. The child pages show a short row, a wide table, cells with line breaks, and the reply while the agent writes it, before and after its separator row arrives.',
-  relatedDocs: [
-    'docs/protocol/chat-tables.md',
-    'docs/protocol/chat-markdown.md',
-  ],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

@@ -11,7 +11,6 @@ export const successToast = defineComponent({
   title: 'Success toast',
   description:
     'The toast that confirms a change that went through, such as a sent feedback message: at the bottom right of the window, and at the bottom of a phone screen. Its own page shows sent feedback.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

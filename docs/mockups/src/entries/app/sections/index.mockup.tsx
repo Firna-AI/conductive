@@ -8,7 +8,6 @@ export const sections = defineScreen({
   title: 'Sections',
   description:
     'The menu of a section, open from its button with three dots: New workspace, Rename section, Move section up, Move section down, New section, and Delete section. New workspace creates the workspace in this section. New section opens a dialog for the name, and puts the new section directly below this one. The first section has no Move section up, and the last has no Move section down. Each member of the org sees the same order of the sections. Delete section moves the workspaces of the section to General, so no workspace gets lost. On a phone the menu opens as a sheet.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: { list: 'workspaces', menu: 'section', palette: 'closed' },
   render: (props, context) => (

@@ -48,7 +48,6 @@ export const linkChip = defineComponent({
   title: 'Link chip',
   description:
     'The chip of a link to a workspace of the org: a session chip when the chat read the session that the link names, or the chip of the workspace. In a sent message or an answer it opens its page. In a message box it has the cell of its mark. Its own page shows the chip of Saved carts.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -109,7 +108,6 @@ export const linkText = defineComponent({
   title: 'Link text',
   description:
     'The link of a session, as the line of a stop from a session shows it: the chip of the session, or of its workspace while the chat did not read the session. A link that the chat does not find stays text. Its own page shows the chip of Checkout address autocomplete.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -162,7 +160,6 @@ export const messageText = defineComponent({
   title: 'Message text',
   description:
     'The text of a message of a member, as typed. Each part in backticks is code, and each link to a workspace of the org is a chip that opens the workspace. Each other web address is a link, and a Markdown link shows as typed. Each mention of a file or a folder is a chip, each skill of the list is a skill chip that opens the skill tab, and the mention of an attached file shows the chip of that file. The text of an answer is not this part. Its own page shows a message that links a workspace.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

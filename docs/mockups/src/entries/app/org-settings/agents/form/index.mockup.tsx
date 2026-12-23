@@ -9,7 +9,6 @@ export const orgAgentsForm = defineScreen({
   title: 'Connect form',
   description:
     'Cal pressed Connect on the Codex row. The form opens under the row, with a switch of two kinds: API key and Own endpoint. The form offers no subscription token and no ChatGPT plan, because each of them is for one person. API key starts selected. The words say to paste an API key of the OpenAI account of Acme, with the link Make one on OpenAI, because the key of Acme pays for the turns of its members. The key field says that the app keeps the key encrypted and never shows it again. Cancel closes the form, and Connect saves the login of Acme.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'agents', agentForm: 'api-key' },
   render: (props, context) => (

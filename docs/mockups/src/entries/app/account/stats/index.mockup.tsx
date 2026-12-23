@@ -9,7 +9,6 @@ export const stats = defineScreen({
   title: 'Stats',
   description:
     'The Stats tab of the account, after Keyboard shortcuts, holds the counts of the person signed in. Four tiles lead it: the workspaces that the person owns with the new ones of the last 7 days, the workspaces that run now, the automations that the person owns, and the orgs of the person. Under them come the workspaces by state, with Removed after Archived for the workspaces that left the list, then the new workspaces and the automation runs of each UTC day of the last 30 days, each with its total and a data table. The tab reads the numbers each time that it opens. It counts no agent sessions or turns, because it shows only the counts that the app already records. The counts leave out deleted orgs, because the person can no longer open them.',
-  relatedDocs: [],
   propSchema: accountSchema,
   props: accountStatsTab,
   render: (props, context) => (

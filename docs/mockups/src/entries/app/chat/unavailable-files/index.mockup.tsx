@@ -9,7 +9,6 @@ export const unavailableFiles = defineScreen({
   title: 'Changed files unavailable',
   description:
     'The cloud computer could not read the files that the turn changed. The turn still finished, so it ends with its duration, and "Changed files unavailable" takes the place of its files. The words never say that the turn changed no files, because the files are unknown. The composer is ready, and Changes still lists the changes of the branch.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

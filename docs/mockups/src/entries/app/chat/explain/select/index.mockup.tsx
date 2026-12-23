@@ -9,7 +9,6 @@ export const explainSelect = defineScreen({
   title: 'Explain a selection',
   description:
     'Cal selected one line of the finished answer: "Manual entry still works when there is no match." Explain floats just above the middle of the selection, as the selection tools of most editors do. So it covers none of the text that Cal reads next. A press sends the written prompt at once and opens the popover. On a phone the phone shows its own selection menu above the selection and its handles at its ends. So Explain stands above the composer, away from them, where a thumb reaches it.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, banner: 'checks-running', explainOpen: 'select' },
   useCasePaths: ['user-flows/explain-chat-text'],

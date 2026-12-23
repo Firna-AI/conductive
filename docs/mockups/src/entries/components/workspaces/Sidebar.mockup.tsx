@@ -19,7 +19,6 @@ export const sidebar = defineComponent({
   title: 'Sidebar',
   description:
     'The desktop sidebar beside the org rail: the org name with its Settings cog, New workspace, Automations, Search, and the sections of the org. A suspended org keeps Automations and Search, with read-only sections. A list that did not load shows its failure in place of the sections. An open menu of a row may pass the edge of the sidebar. Its own page shows the sidebar of Acme.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

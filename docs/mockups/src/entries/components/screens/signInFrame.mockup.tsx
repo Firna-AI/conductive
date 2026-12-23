@@ -15,7 +15,6 @@ export const signInFrame = defineComponent({
   title: 'Sign-in frame',
   description:
     'The page of the app before the app opens, for the sign-in, the sign-in of a join link, and the waitlist: the wordmark, one card in the middle, and the legal links at the foot. It stands alone, without the rail. A phone draws the card without its outline. In the Mac app the header is the top bar of the window. A screen supplies the card, so its own page shows an empty card.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -8,7 +8,6 @@ export const macCommands = defineScreen({
   title: 'Device commands',
   description:
     'An agent in the cloud asks to run a command on this Mac. The request waits in the chat as a compact message, just above the composer: the exact command, the time limit, Deny, and Allow. Details opens the folder, the reason, the workspace, and the sender. The arrow beside Allow opens Always allow, Allow all commands for 15 minutes, and Allow all commands until I stop. The header and the workspace list show Needs input. The request goes to the Mac of the person who sent the turn, also when another member started the session. The command runs with the permissions of that person, with an output limit.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

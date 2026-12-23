@@ -37,7 +37,6 @@ export const linkTabs = defineComponent({
   title: 'Link tabs',
   description:
     'A row of tabs, where each tab is a link to the screen that shows it, with an optional count after its label. A row can put its tabs in three columns, or keep them on one line while they fit and move the rest to a second line. Its own page shows the Files tabs with the count of changed files.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -9,7 +9,6 @@ export const computerMember = defineScreen({
   title: 'Seen by a member',
   description:
     'Priya, a member who is not an admin, sees the last build and its history, both scripts as text, and the names of the environment variables with the Secret mark of each secret one. The tab has no Build computer, no Save script, and no Add variable. No variable can be changed or deleted, and no mark has a switch. The intro says that only an admin can change the computer, because a change reaches every new cloud computer of the org. Priya sees the Secret marks, because the app hides only those values in agent output and start logs.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'computer', viewer: 'member' },
   render: (props, context) => (

@@ -9,7 +9,6 @@ export const fileMentionAnswersStopped = defineScreen({
   title: 'Stopped cloud computer',
   description:
     'The cloud computer of the workspace stopped, so its bar takes the place of the message box. The answer still shows the screenshot as its small picture, from the stored picture that the app kept when the agent message ended. A press on the picture opens the stored picture in the window of an expanded picture, with no resume, as app/file-mentions/answers/stored-copy shows. The chat never starts or resumes a cloud computer for a picture, because a resume that the member did not ask for costs money. On a phone the copy opens on its own page. The stored pictures show in the same way while the cloud computer starts and in a suspended org. The no-copy variant shows the image of a message from before the stored pictures.',
-  relatedDocs: ['docs/protocol/file-mentions-answers.md'],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'file-answer', sandbox: 'stopped' },
   render: (props, context) => (

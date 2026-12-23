@@ -17,7 +17,6 @@ export const orgNameFields = defineComponent({
   title: 'Org name fields',
   description:
     'The fields of the name of an org and of the initials that the rail shows, in the org settings and in Create an org. Its own page shows Acme.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -36,7 +35,6 @@ export const orgDetailsSection = defineComponent({
   title: 'Org details section',
   description:
     'The name of the org and the initials that the rail shows, on the General tab of the org settings: fields with Save for an admin, or the values and the colour of the org without fields for a member who is not an admin and for everyone in a suspended org. An admin changes the colour in its own section. Its own page shows Acme for an admin.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -90,7 +88,6 @@ export const deleteOrgSection = defineComponent({
   title: 'Delete org section',
   description:
     'Delete org on the General tab of the org settings, for an admin: what it stops and hides at once, and that everything is deleted after 7 days unless an admin restores the org.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: namedOrgSchema,
   props: { name: acme.name },
   render: (props) => <DeleteOrgSection name={props.name} />,
@@ -102,7 +99,6 @@ export const leaveOrgSection = defineComponent({
   title: 'Leave org section',
   description:
     'Leave org on the General tab of a suspended org, for each person whom the last-admin rule lets leave: the person can no longer open the org, and their workspaces stay in it.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: namedOrgSchema,
   props: { name: acme.name },
   render: (props) => <LeaveOrgSection name={props.name} />,

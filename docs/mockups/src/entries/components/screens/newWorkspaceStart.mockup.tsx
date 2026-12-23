@@ -72,7 +72,6 @@ export const newWorkspaceStart = defineComponent({
   title: 'Start',
   description:
     'The start of the empty chat of the New workspace page, with the repository of the new workspace as a compact picker, and the branch control directly right of it when the page supplies one. The note names the build that the workspace starts from. An org without chosen repositories asks an admin to choose them first, and tells a member that an admin chooses them. While the repository of the form waits for its build, the notice over the composer says when it is ready, so the note gives way. Its own page shows the start in Acme.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

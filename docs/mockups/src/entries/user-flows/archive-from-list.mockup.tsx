@@ -4,7 +4,6 @@ export const archiveFromList = defineUseCase({
   title: 'Archive a workspace from the list',
   description:
     'The user archives a finished workspace from its row, without opening it, and brings it back with Restore.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/shell',

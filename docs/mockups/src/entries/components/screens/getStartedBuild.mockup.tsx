@@ -8,7 +8,6 @@ export const orgBuild = defineComponent({
   title: 'Org build',
   description:
     'The cloud computer of the new org, under its name in the org step of Get started: the first build with its time, then ready, the failure with the message that the app saved for the build, or no build, such as after a start that failed. Its own page shows the first build while it runs.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

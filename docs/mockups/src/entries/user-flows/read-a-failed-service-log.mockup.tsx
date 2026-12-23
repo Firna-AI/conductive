@@ -4,7 +4,6 @@ export const readAFailedServiceLog = defineUseCase({
   title: 'Read the log of a failed service',
   description:
     'The user finds out why storybook stopped, from its row and its log.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/tools/services/ended/memory',

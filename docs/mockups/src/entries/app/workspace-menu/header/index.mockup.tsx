@@ -9,7 +9,6 @@ export const workspaceMenuHeader = defineScreen({
   title: 'The workspace menu in the header',
   description:
     'A press on the name of Checkout address autocomplete in its header opens the menu of its row below the name: Move to section, Reassign to, Rename, Copy link, a line, then Archive. The name shows no caret. It looks like the name, and only a hover or a press shows that it is a button. The menu opens from the name, not from a right click on the bar, because the Mac app moves its window by the bar. The menu shows the actions that the person can use, as the menu of the row does. On a phone the menu opens as a sheet.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, overlay: 'workspace-menu' },
   render: (props, context) => (

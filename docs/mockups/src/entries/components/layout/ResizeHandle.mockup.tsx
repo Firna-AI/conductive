@@ -16,7 +16,6 @@ export const resizeHandle = defineComponent({
   title: 'Resize handle',
   description:
     'The handle on the inner edge of a resizable panel, such as the sidebar and the right column, and on the top edge of the tools panel. It is a hairline at rest. On hover, on focus, and while the person drags, the hairline brightens and a grip in the accent shows in its middle. Its own page shows the handle of the sidebar at rest.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

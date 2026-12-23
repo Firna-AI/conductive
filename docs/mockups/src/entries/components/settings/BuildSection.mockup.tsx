@@ -13,7 +13,6 @@ export const buildSection = defineComponent({
   title: 'Build section',
   description:
     'The builds of the cloud computer of an org: the last build with its result, Build computer, the log of a build that runs or failed, and the history of the builds. A failed build leaves the last good build in use. An org with no build shows Build computer first. A member who is not an admin gets no action. Its own page shows the builds of Acme.',
-  relatedDocs: ['docs/mockups/catalogue.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

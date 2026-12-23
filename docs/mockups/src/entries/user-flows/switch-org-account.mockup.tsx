@@ -4,7 +4,6 @@ export const switchOrgAccount = defineUseCase({
   title: 'Switch the account of an org',
   description:
     'An operator moves the new workspaces of an org to another provider account. The existing workspaces stay where they run.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/operator/org',

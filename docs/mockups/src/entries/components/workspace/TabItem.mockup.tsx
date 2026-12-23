@@ -16,7 +16,6 @@ export const tabItem = defineComponent({
   title: 'Tab item',
   description:
     'One tab of the row: its icon, its title, and its close button. The temporary tab shows its title in italics. While a drag lasts, the dragged tab stays at its place as a faint copy. A tab with an open menu shows the menu below it, and a tab that renames its session shows the rename field in place of its label. A tab that cannot close, such as the last terminal, has no close button. Its own page shows the shown session.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -113,7 +112,6 @@ export const dropPlace = defineComponent({
   title: 'Drop place',
   description:
     'Where a dragged tab lands: a line between two tabs, and the tab lifted under the pointer. Its own page shows the code file on its way to the second place of three.',
-  relatedDocs: ['docs/mockups/design-workspace.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

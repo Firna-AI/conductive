@@ -100,7 +100,6 @@ export const deletedOrgList = defineComponent({
   title: 'Deleted org list',
   description:
     'The Deleted orgs section of the Account page: each org that an admin deleted and that the user can still restore, with its tile faded as the rail drew it, the day when everything is deleted, and Restore. A suspended org offers no Restore and says why. A failed restore shows its notice under the row. The app shares it. Its own page shows Acme Labs with Restore.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

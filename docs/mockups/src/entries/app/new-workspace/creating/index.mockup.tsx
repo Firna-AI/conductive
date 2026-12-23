@@ -11,7 +11,6 @@ export const creating = defineScreen({
   title: 'Creating',
   description:
     'The first message created the workspace. It opened at once as Untitled, on the placeholder branch calummoore/lisbon-7k2q, and joined General. About a second later it took the title Saved carts from that message, and its session tab took the same title. A small model of the operator writes the title, so the request uses no agent login of the member. An automatic name fills only an empty name, so a name that a member set never changes. Its branch took the title too, as calummoore/saved-carts-7k2q, because the sandbox had not created the branch yet. The branch keeps the four random characters, so two equal titles get two branches. Its sandbox starts from the newest good build of the cloud computer of the org, the chat shows each step of the start, and the message waits until the sandbox is ready.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

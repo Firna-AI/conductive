@@ -12,7 +12,6 @@ export const keyChips = defineComponent({
   title: 'Key chips',
   description:
     'A shortcut as small key chips, one for each key: each modifier, then the key. A screen reader hears the names of the keys, such as Command K. A dimmed key does not work where the page runs, such as a key that a browser tab keeps. Its own page shows ⌘K.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

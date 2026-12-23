@@ -4,7 +4,6 @@ export const reopenStoppedWorkspace = defineUseCase({
   title: 'Reopen a stopped workspace',
   description:
     'The user comes back to a workspace whose sandbox stopped after a time without use.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/shell',

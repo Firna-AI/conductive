@@ -51,7 +51,6 @@ export const textLink = defineComponent({
   title: 'Text link',
   description:
     'A link in untrusted text, such as an answer, a sent message, or the Markdown preview of a file: its words in the colour of a link, with an underline. It keeps the font, the size, and the weight of the text around it, and a long link breaks to fit the line. Its title gives the whole address. Without an opener, the link keeps its look and opens nothing, as its own page shows.',
-  relatedDocs: ['docs/mockups/design-links.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -10,7 +10,6 @@ export const tabIntro = defineComponent({
   title: 'Tab intro',
   description:
     'The heading of a settings tab, with one line about what it holds, such as the Cloud computer tab of the org settings. A screen supplies the line, so its own page shows the heading alone.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

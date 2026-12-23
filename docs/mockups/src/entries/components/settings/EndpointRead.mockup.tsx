@@ -13,7 +13,6 @@ export const endpointAddressNote = defineComponent({
   title: 'Endpoint address note',
   description:
     'The note under the host of a Codex own endpoint login after a save that added /v1 to the typed address, because only that address lists the models. The page keeps it until it reloads.',
-  relatedDocs: ['docs/mockups/own-endpoint-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -31,7 +30,6 @@ export const endpointReadFailed = defineComponent({
   title: 'Endpoint read failed',
   description:
     'The warning under the host of an own endpoint login after a save or a Refresh whose read of the model list failed, then the Refresh of the login, which lines up with Remove. Its own page shows the warning without Refresh.',
-  relatedDocs: ['docs/mockups/own-endpoint-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

@@ -69,7 +69,6 @@ export const agentBlocks = defineComponent<typeof propSchema, [], Props>({
   title: 'Agent blocks',
   description:
     'The blocks of a message of the agent, in order: paragraphs, headings, tables, lists, code blocks, quotes, and rules. Text keeps its inline code, bold text, emphasis, strikethrough, and line breaks. A workspace link or file mention shows as a chip. A list item can hold more blocks, and a task item shows its check box. A paragraph or list item can show a picture. A heading or table cell shows its link. The element around the blocks sets their type and spacing. Its own page shows the answer of a finished turn.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema,
   props: {
     id: 'done',

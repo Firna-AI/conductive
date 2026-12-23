@@ -11,10 +11,6 @@ export const codeBlock = defineComponent({
   title: 'Code block',
   description:
     'A code block of an answer of an agent, with its text exactly as the agent wrote it. With the fence label of a known language, such as rust, its lines show the colours of a file tab of that language, and no language name shows. Without a label, its text stays plain. A path in it stays code. On a phone, a Copy code button in its top corner copies the text. With a mouse the button shows while the pointer is on the block, which a view does not draw. Its own page shows the command of a screenshot, without a label, and its Rust variant shows a labelled Rust block.',
-  relatedDocs: [
-    'docs/mockups/design-chat.md',
-    'docs/mockups/design-markdown.md',
-  ],
   propSchema: {
     type: 'object',
     additionalProperties: false,

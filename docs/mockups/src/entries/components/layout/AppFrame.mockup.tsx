@@ -21,7 +21,6 @@ export const appFrame = defineComponent({
   title: 'App frame',
   description:
     'The desktop app: the org rail, the sidebar of the org, and the main area. In a narrow window the sidebar hides. A page can leave out the sidebar. Its toggle hides the sidebar, and a click on the tile of the current org then opens the workspace list as a popover. In the Mac app the window controls move to the top left corner while the sidebar is hidden. A layer, such as an open dialog, lies over the whole frame. Its own page shows the rail of the canonical views beside an empty main area.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -81,7 +80,6 @@ export const mobileFrame = defineComponent({
   title: 'Mobile frame',
   description:
     'The mobile app: one full-height column. Every control in it takes the touch sizes, at least 40 px high. Its own page shows the empty column.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

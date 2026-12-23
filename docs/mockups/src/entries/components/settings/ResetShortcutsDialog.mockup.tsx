@@ -14,7 +14,6 @@ export const resetShortcutsDialog = defineComponent({
   title: 'Reset shortcuts dialog',
   description:
     'The question before Reset all on the Keyboard shortcuts tab: how many commands get their default shortcuts again, wherever the person uses the app with the same keyboard. Cancel goes back to the changes, and Reset all to the tab. On a phone the dialog opens as a sheet. Its own page shows the changes of a Mac keyboard.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

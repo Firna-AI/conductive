@@ -12,7 +12,6 @@ export const continuedLine = defineComponent({
   title: 'Continued line',
   description:
     'The note of Continue at its place in a session: who pressed Continue, the new branch of the workspace in code type, and its base. It says "You" to the member who pressed it. Its own page shows the note of that member.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

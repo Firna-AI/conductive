@@ -9,7 +9,6 @@ export const newWorkspaceCapabilities = defineScreen({
   title: 'Capabilities',
   description:
     'The small Capabilities icon beside the attach button shows its label on hover, and a press opens the control above it. In a browser, the control has one part, Secrets. Secrets has no hint line. It lists each secret of Acme with a checkbox and an info icon after its name, and Cal pre-approved FIGMA_TOKEN for the new workspace. An agent of the new workspace uses a pre-approved secret with no question, in each later turn, also after Continue. The description shows only in the info box of the icon, as the info variant shows. SENTRY_AUTH_TOKEN is marked for all agents, so it stays checked, off, with the words "All agents". Manage secrets opens the Secrets tab of the org settings. A browser shows no Mac access part, because only the Mac app can allow all commands on its Mac, as mac-app/new-workspace shows. The page shows nothing more, so the draft keeps its room. The control is a list of parts, so a later feature, such as MCP servers, takes its place in the list. On a phone, Capabilities in the menu of the + button opens the control as a sheet, as the menu variant shows.',
-  relatedDocs: [],
   propSchema: newWorkspaceSchema,
   props: { ...newWorkspaceForm, capabilities: 'open' },
   render: (props, context) => (

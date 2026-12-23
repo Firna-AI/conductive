@@ -11,7 +11,6 @@ export const macCommandsInChat = defineScreen({
   title: 'Commands on a Mac',
   description:
     'In the chat of the web app, the agent asked to run a command on the Mac of Cal, who sent the message. The request waits as a compact message just above the composer: the command, the Mac, the time limit, and Details. It shows the state only, because Cal answers in the Mac app. Every member who opens the workspace sees the state of the command. The header and the workspace list show Needs input.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'mac-waiting' },
   useCasePaths: flow,

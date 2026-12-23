@@ -26,7 +26,6 @@ export const sessionChip = defineComponent({
   title: 'Session chip',
   description:
     'A session in a line of text: the pill of a workspace chip with the list mark and the label of its workspace, then the icon of a session tab and the title of the session. A narrow line cuts the title short. Screen readers hear "Session" before the title. In a sent message a press opens the session. In a message box the chip has the cell of its mark, which a pointer turns into a × that removes it. Its own page shows a session of Saved carts.',
-  relatedDocs: ['docs/mockups/design-chat.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

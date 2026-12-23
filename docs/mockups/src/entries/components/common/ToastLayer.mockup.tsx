@@ -36,7 +36,6 @@ export const toastLayer = defineComponent({
   title: 'Toast layer',
   description:
     'A toast of the app, drawn open where the app shows its toasts: at the bottom right of the window, and across the bottom of a phone screen. It is the toast of Firna, and it stays until the person closes it. Its own page shows a toast that confirms a change.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

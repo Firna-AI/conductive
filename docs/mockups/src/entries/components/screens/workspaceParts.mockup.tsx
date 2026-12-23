@@ -24,7 +24,6 @@ export const filesContent = defineComponent({
   title: 'Files content',
   description:
     'The files of the workspace screen in a state: All files, Changes, or Checks, or the sandbox state in place of a list while the sandbox cannot give it. On a phone, an open file shows as a page of the Files tab. An archived workspace has no file lists. A phone supplies the actions of the pull request bar for the top of the Checks tab. Its own page shows the Changes of the ready workspace.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -69,7 +68,6 @@ export const toolContent = defineComponent({
   title: 'Tool content',
   description:
     'The tool of the tools panel in a state: Terminal, Preview, or Desktop, or the sandbox state while the sandbox is down. Its own page shows the Terminal of the ready workspace.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

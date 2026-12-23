@@ -9,7 +9,6 @@ export const runWorkspace = defineScreen({
   title: 'Run workspace',
   description:
     "The workspace of the run of PR opened #482, in General. Its header links to the automation Review pull requests and to the pull request on GitHub. Its base branch is the head branch of #482, so the bar shows calummoore/review-address-autocomplete-3f8m → calummoore/checkout-autocomplete. The run starts its own branch from the head commit of #482, so the bar does not show #482. Changes compare with the base branch, so the run shows only its own work. The branch took the title of the run before the sandbox created it, and Changes stays empty until the run edits files. Its first message is the prompt, a separator line, and the facts of the trigger: the automation, the trigger, the number and the address of the pull request, its head branch with the head commit, the branch that it merges into, and the branch that the run's work goes to. It copies no title or body of the pull request, because the agent reads the pull request itself. The agent works on it.",
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

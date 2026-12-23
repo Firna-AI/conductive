@@ -14,7 +14,6 @@ export const paletteResults = defineComponent({
   title: 'Palette results',
   description:
     'The results of the command palette in their groups. The first row is highlighted, so Enter runs it. A workspace shows its list mark, its name, its repository, and the age of its last activity. A command shows its icon, its label, and, on desktop, its key. The status part of data that did not load stands first. A tab without rows shows its empty line, and a query without a match shows Nothing matches. Its own page shows the All tab over the list of Acme.',
-  relatedDocs: ['docs/mockups/catalogue-palette.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

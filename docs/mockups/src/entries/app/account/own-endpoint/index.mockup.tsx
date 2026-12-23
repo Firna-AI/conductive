@@ -6,7 +6,6 @@ import { accountAgents, accountSchema } from '../../../../screens/accountState'
 export const ownEndpoint = defineScreen({
   title: 'Own endpoint',
   description: `Cal chose Own endpoint in the form of Claude, to run Claude on a gateway or a proxy. The form says that the endpoint must serve the Anthropic Messages API and the Claude models that the picker offers: Opus 5.5, Sonnet 5.5, and Fable 5.1. The Endpoint field shows the example https://gateway.example.com, without /v1. Its hint says "Requests go through ${productName} to https://gateway.example.com/v1/messages", and it follows the address that Cal types. The gateway of the app, not the cloud computer, sends each model request to the endpoint, so the hint says that the requests go through the app. The API key field takes the key of the endpoint. Codex already runs on Cal's proxy, so the line under its row says "Own endpoint at proxy.example.com", and its share switch is on.`,
-  relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountAgents, form: 'claude', ownEndpoint: 'form' },
   render: (props, context) => (

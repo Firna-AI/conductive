@@ -6,7 +6,6 @@ export const accountInvites = defineScreen({
   title: 'Invite code, sign-ups paused',
   description:
     'The operator has paused sign-ups. The invite link and Copy stay, because the user can still share the link, and 3 of 5 invites are still left. A code that the pause stopped stays unused, so the count does not drop. A notice in place of the description says that the link works again when sign-ups resume. The section is at the end of the General tab, on this page and on its variants.',
-  relatedDocs: [],
   propSchema: accountSchema,
   props: { ...accountGeneral, invites: 'paused' },
   render: (props, context) => (

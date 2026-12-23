@@ -9,7 +9,6 @@ export const schedules = defineScreen({
   title: 'Schedules',
   description:
     'Hourly asks for the minute of each hour. A schedule runs at most once an hour, so Hourly is the most frequent preset. The time zone of the automation shows under the triggers, and the owner can change it. Each automation has one time zone, so "Daily at 09:00" means 09:00 for its owner, and a custom cron uses it too.',
-  relatedDocs: [],
   propSchema: automationStateSchema,
   props: {
     ...ownerAutomation,

@@ -6,7 +6,6 @@ export const macShortcutsChanges = defineScreen({
   title: 'Changes',
   description:
     'After a few changes: ⇧⌘P opens the palette, Replace gave ⌘/ to Keyboard shortcuts, and Model picker has no shortcut. Replace also took ⇧⌘P from Create PR, which keeps ⌥⇧⌘P. Each changed row shows Reset, which gives the command its default shortcuts again. The account holds only the changes, so Reset removes the change of one command. Reset all, at the top, asks first. The Search row of the sidebar shows ⇧⌘P. Each change saves at once, as Preferences does, so the tab has no Save.',
-  relatedDocs: [],
   propSchema: macAppSchema,
   props: {
     window: 'window',

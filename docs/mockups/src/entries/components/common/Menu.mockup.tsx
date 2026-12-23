@@ -13,7 +13,6 @@ export const menu = defineComponent({
   title: 'Menu',
   description:
     'An open menu of actions or choices, drawn in place: items with an icon or a mark, labels of groups, notes, switches, and dividers. A menu opens beside its trigger, at a point such as the pointer of a right click, or in a phone sheet. Its own page shows the menu of a workspace row at a point.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: menuSchema,
   props: {
     label: 'Saved carts',

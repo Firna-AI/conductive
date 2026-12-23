@@ -30,7 +30,6 @@ export const terminalTool = defineComponent({
   title: 'Terminal tool',
   description:
     'The Terminal tool: the row of terminal tabs, then the shown terminal. A cloud computer whose software opens one terminal only shows no row. A terminal whose connection ended keeps its output, takes no input, and shows the Disconnected bar with Reconnect under it. Its own page shows three terminals with the tests of the second one.',
-  relatedDocs: ['docs/mockups/catalogue-workspace-tools.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

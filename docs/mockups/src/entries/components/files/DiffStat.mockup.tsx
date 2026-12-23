@@ -11,7 +11,6 @@ export const diffStat = defineComponent({
   title: 'Diff stat',
   description:
     'The lines that a change adds and removes, such as "+38 −6": in Changes, in the header of a diff, and in the files of a finished turn. A file that only removes lines shows only its removed lines. Screen readers hear both counts. Its own page shows a modified file.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

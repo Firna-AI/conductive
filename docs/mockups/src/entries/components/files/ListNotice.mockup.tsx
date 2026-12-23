@@ -13,7 +13,6 @@ export const listNotice = defineComponent({
   title: 'List notice',
   description:
     'The notice of a file list that leaves out entries: a row in the quiet fill of a raised surface, with an info icon. All files counts the files and folders that it does not show, and Changes says that its totals include the files that it does not show. Both say where the member finds them: in the terminal, or through the agent. Its own page shows the notice of All files.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

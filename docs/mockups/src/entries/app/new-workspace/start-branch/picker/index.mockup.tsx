@@ -9,7 +9,6 @@ export const branchPicker = defineScreen({
   title: 'Branch dropdown',
   description:
     'Cal pressed the branch control. Its dropdown opens below it, in the box of a menu. Its first part, Start from, has a search field at the top. main comes first, with the note default, and its check shows that the form holds it. The other branches of acme/storefront follow, newest commit first, each with the time since its newest commit. The default branch is the usual start, and members pick the branches that they work on now. The Worker reads the list live from GitHub with the token of the member, so each member sees only what GitHub shows to that member. main offers no target choice, so the dropdown has no Target part. A press on calummoore/checkout-autocomplete picks it and closes the dropdown, and a press on main closes it. A phone opens the dropdown as a sheet titled Branch, with rows of touch size. The variants show a search, a search without a match, the list while it loads, and a read of GitHub that failed.',
-  relatedDocs: [],
   propSchema: newWorkspaceSchema,
   props: { ...newWorkspaceForm, branchMenu: 'open' },
   render: (props, context) => (

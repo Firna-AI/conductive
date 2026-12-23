@@ -15,7 +15,6 @@ export const sentFileChip = defineComponent({
   title: 'Sent file chip',
   description:
     'An attached file in the text of a sent message, at the place of its mention: the icon of its kind, its name, and its size in a muted colour. A press opens the file tab of its copy in the cloud computer. While its message waits for the cloud computer, the chip opens nothing. Its own page shows the chip of a screenshot.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

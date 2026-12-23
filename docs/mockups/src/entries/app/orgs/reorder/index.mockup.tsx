@@ -8,7 +8,6 @@ export const reorderOrgs = defineScreen({
   title: 'Reorder orgs',
   description:
     'Cal drags Firna from the bottom of the rail to the top. The tile lifts under the pointer as a raised card, a faint copy stays where it was, and a line above Acme shows where it lands. The drag looks like the drag of a tab and of a workspace row, so every drag in the app looks the same. The line takes no space, so no tile moves during the drag. The rail names no org during the drag, because a name on hover would name the tile under the pointer, not the dragged org. Acme stays open, because a drag opens no org, and a click without a move still opens the org. Escape ends the drag, and the order stays as it was. On a phone, which has no rail, a long press lifts Firna in the org switcher, and the finger moves it to the top in the same way.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: {
     list: 'workspaces',

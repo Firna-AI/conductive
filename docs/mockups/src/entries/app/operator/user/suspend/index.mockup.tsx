@@ -8,7 +8,6 @@ export const operatorUserSuspend = defineScreen({
   title: 'Suspend a user',
   description:
     'Suspend user asks first. The user is signed out everywhere and cannot sign in, and no member can start their workspaces until an admin moves them to another member. Each unfinished build that runs for the user stops and fails, and a lift does not bring it back. The question also offers to disable the referral code of the user, on by default, because the referral code of an abuser must not keep letting people in. It stays an offer, because a disable is final and a suspension can be lifted.',
-  relatedDocs: [],
   propSchema: operatorUserSchema,
   props: { page: 'active', dialog: 'suspend' },
   render: (props, context) => (

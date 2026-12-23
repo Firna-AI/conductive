@@ -11,7 +11,6 @@ export const skillMentionChips = defineScreen({
   title: 'Skill chips',
   description:
     'Cal picked `plans` from the list and typed the rest of the message. The skill shows as a chip at the start of the text: the skill icon and the name, with a line between them. The title of the chip gives the description of the skill. A chip is one unit of the text, and Backspace removes it whole. The draft keeps `/plans`, so the chip stays right when the model changes before Send. A press on its name opens the skill in the temporary tab, as app/skill-mentions/tab shows. On a phone the chip ends with a ×, which removes it.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, composer: 'skill-chip' },
   useCasePaths: flow,

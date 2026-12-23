@@ -11,7 +11,6 @@ export const startFailed = defineScreen({
   title: 'First start failed',
   description:
     'The first start of the new workspace failed, and Lisbon stays in General for every member of the org. It keeps its chat and its queue, so no message goes back to a composer. The bar shows the message that the app saved for the start, and Try again starts a new sandbox. The two messages wait in the queue, and the composer under the bar takes more. Only a failed first start keeps the composer, and a failed resume shows its bar in place of the composer, as app/shell/error shows. The files and the tools show the error, because the workspace has no files yet.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

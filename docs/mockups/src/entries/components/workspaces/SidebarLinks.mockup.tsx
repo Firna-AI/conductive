@@ -19,7 +19,6 @@ export const settingsLink = defineComponent({
   title: 'Settings link',
   description:
     'The cog beside the name of the org that links to its settings. Its tooltip and its hidden text say Settings. A dot says that something there needs the user, such as a failed build of the cloud computer. Its own page shows the cog of the list.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -69,7 +68,6 @@ export const newWorkspaceLink = defineComponent({
   title: 'New workspace link',
   description:
     'The row at the top of the workspace list that opens New workspace, with a plus. The sidebar uses a compact row, and the list page a taller row for touch. Its own page shows the row of the sidebar.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: pageLinkSchema,
   props: { variant: 'sidebar' },
   render: (props) => (
@@ -101,7 +99,6 @@ export const automationsLink = defineComponent({
   title: 'Automations link',
   description:
     'The row below New workspace that opens the automations of the org. A suspended org keeps it. Its own page shows the row of the sidebar.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: pageLinkSchema,
   props: { variant: 'sidebar' },
   render: (props) => (
@@ -133,7 +130,6 @@ export const searchLink = defineComponent({
   title: 'Search link',
   description:
     'The row under New workspace that opens the command palette. A desktop shows its key, so the row teaches it. A phone has no key to show. In the Mac app the row opens the palette of the Mac app. Its own page shows the row of the list page of a phone, without a key.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

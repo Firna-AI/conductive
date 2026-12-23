@@ -12,7 +12,6 @@ export const orgDrop = defineComponent({
   title: 'Org drop',
   description:
     'Where a dragged org lands, on the rail or in the org switcher of a phone: a line between two orgs, and the org lifted as a raised card under the pointer or the finger. The rail or the switcher supplies the lifted copy. Its own page shows the line and an empty card on the rail.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

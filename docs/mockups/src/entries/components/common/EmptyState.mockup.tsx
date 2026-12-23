@@ -12,7 +12,6 @@ export const emptyState = defineComponent({
   title: 'Empty state',
   description:
     'A quiet centred message for a view with nothing to show yet: a faint icon, a title, an optional body, and an optional action. Its own page shows the empty Changes list.',
-  relatedDocs: ['docs/mockups/design.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

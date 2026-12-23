@@ -8,7 +8,6 @@ export const mergeQueueStack = defineScreen({
   title: 'Member stack',
   description:
     'Saved carts (#490) stacks on Checkout address autocomplete (#482), because Cal started it from that branch. The two pull requests are a member stack, so they hold places 2 and 3 together. Their rows look like the other entries, with no outline of their own, because the line already joins every entry of the stack. Apple Pay button, place 4, rebases onto #490, the top of the member stack, so a light runs around its green mark. Add to merge queue on Saved carts first adds Checkout address autocomplete, in stack order.',
-  relatedDocs: [],
   propSchema: workspaceListSchema,
   props: {
     list: 'workspaces',

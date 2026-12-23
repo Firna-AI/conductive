@@ -25,7 +25,6 @@ export const rulesFileField = defineComponent({
   title: 'Rules file field',
   description:
     'The Rules file field of an admin, under the Repository field of the Skills section. It takes a path in the skills repository. Its hint says that agents in every workspace follow the file, and that changes apply at the next start or resume of each cloud computer. While it is empty, a line under it names a global/AGENTS.md that the lookup found, with Use this file, which fills the field. Its own page shows the saved global/AGENTS.md.',
-  relatedDocs: ['docs/protocol/org-skills-rules-file.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -98,7 +97,6 @@ export const rulesFileNotice = defineComponent({
   title: 'Rules file notice',
   description:
     'The notice of a saved rules file, among the results of the lookup of the Skills section: a path that the file tree does not hold, so agents get no rules from it, or a file over 32 KB, which agents still follow. The first says what the viewer can do. Its own page shows the notice of a missing file for an admin.',
-  relatedDocs: ['docs/protocol/org-skills-list.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

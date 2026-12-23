@@ -13,13 +13,13 @@
   - The always-on rules keep files near 200 lines and split a file that passes 300. The lint checks only JavaScript, TypeScript, and Astro files, so it does not report Markdown.
   - `docs/mockups/catalogue.md` has 313 lines, as it had on `origin/main` at `626662a4a`. It holds the table of each path, the rules of the folder pages, the entries that moved, and the child pages of some areas, such as `marketing/docs`, the New workspace dialog, `app/archive`, and `app/repository-change`. It links fourteen `catalogue-*.md` pages, which give the other areas.
   - `docs/mockups/design.md` has 525 lines, as it had on the same commit. It holds the style, the desktop and phone layouts, and one list of the design tokens and the shared parts, such as the workspace list, the org rail, the toasts, the command palette, New workspace, Settings, automations, and builds. It links ten `design-*.md` pages. Other design pages link `design-turn-ends.md` and `design-chips.md`.
-  - `docs/mockups/README.md` names the linked pages and what each gives, under "The design" and "The catalogue": eleven design pages, all but `design-chips.md`, and the fourteen catalogue pages. The `relatedDocs` of the mockup entries under `docs/mockups/src/entries/` name these pages too.
+  - `docs/mockups/README.md` names the linked pages and what each gives, under "The design" and "The catalogue": eleven design pages, all but `design-chips.md`, and the fourteen catalogue pages.
   - Six follow-up items cite lines or text of these two pages, which a split moves. **Related** names them.
 - **Problem:** Both pages pass the 300-line limit: the catalogue by 13 lines and the design by 225 lines.
 - **Impact if no action:** Readers and agents read long pages, and each new screen makes them longer.
 - **Root question:** How do the main catalogue page and the main design page stay near the length target, with their facts and links?
 - **Options:**
-  - **A.** Move cohesive topics to new linked pages, as earlier splits did. For the design, an example is the workspace list or Settings. For the catalogue, an example is `app/archive` and `app/repository-change`. Update `docs/mockups/README.md`, each `relatedDocs` entry, each other link to a moved part, and each follow-up item that cites a moved line. Effort: Medium.
+  - **A.** Move cohesive topics to new linked pages, as earlier splits did. For the design, an example is the workspace list or Settings. For the catalogue, an example is `app/archive` and `app/repository-change`. Update `docs/mockups/README.md`, each other link to a moved part, and each follow-up item that cites a moved line. Effort: Medium.
   - **B.** Shorten each page in place by removing repeated text. It may not reach the limit for the design page. Effort: Small.
   - **C.** Add Markdown files to the length check of the lint, as option D of `plans/follow-ups/runner-readme-length.md` records. It is a new lint, so it needs the user's approval. It finds a long file but splits none. Effort: Large.
 - **Left out:** Change nothing, because the length rule stays in force.

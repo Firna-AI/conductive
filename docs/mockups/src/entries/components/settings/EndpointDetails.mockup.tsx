@@ -20,7 +20,6 @@ export const endpointDetails = defineComponent({
   title: 'Endpoint details',
   description:
     'The lines under the row of an own endpoint login: its kind with the host of its endpoint, the note after a save that added /v1, the warning after a read of the model list that failed, and the models of the app that the last list leaves out. The row has one Refresh: beside the warning after a failed read, or else beside the models. The Agents tab of the org settings draws an org endpoint with the same lines, whose model line names the pickers on the login, and a person who cannot change the login sees only the kind and the host. Its own page shows the endpoint of Claude.',
-  relatedDocs: ['docs/mockups/own-endpoint-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

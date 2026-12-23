@@ -9,7 +9,6 @@ export const firstBuildComputer = defineScreen({
   title: 'First build',
   description:
     'The Cloud computer tab of Firna, the new org of the sign-up, while its first build runs. Create org started the build with the two repositories of Firna. Its log streams in the card. The build starts from the software image, which already holds the software of the cloud computer, so the log goes from the repositories to the install script. The note under it says that workspaces start from this build when it finishes, with the 60-minute limit. The install script and the startup script are empty, and Firna has no environment variables yet, as for every new org.',
-  relatedDocs: [],
   propSchema: orgSettingsSchema,
   props: { ...acmeSettings, tab: 'computer', org: 'new', build: 'building' },
   render: (props, context) => (

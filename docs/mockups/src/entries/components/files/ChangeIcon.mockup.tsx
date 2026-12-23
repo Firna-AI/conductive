@@ -11,7 +11,6 @@ export const changeIcon = defineComponent({
   title: 'Change icon',
   description:
     'A small square that marks a file as added, modified, or deleted, at the end of its row in Changes and in All files. Screen readers hear the kind of the change. Its own page shows a modified file.',
-  relatedDocs: ['docs/mockups/catalogue-attachments-and-files.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

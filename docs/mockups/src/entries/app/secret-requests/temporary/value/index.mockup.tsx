@@ -9,7 +9,6 @@ export const temporaryValue = defineScreen({
   title: 'A value',
   description:
     'Cal typed a value of MAPBOX_TOKEN, which shows as dots, and kept 15 minutes. The line under the choices says that this session can use it for 15 minutes. On a computer the card holds them, and Allow is on. On a phone, Give a value opened the sheet: the field named MAPBOX_TOKEN, the choice and its line, and Allow across the sheet. Deny stays on the card under the sheet.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

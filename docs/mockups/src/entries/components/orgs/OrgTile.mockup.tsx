@@ -22,7 +22,6 @@ export const orgTile = defineComponent({
   title: 'Org tile',
   description:
     'The initials of an org on a rounded square with a hairline outline, so that the square shows on the rail in both schemes. The current org shows its initials and its outline in the colour of the org, Blue by default. The square is decorative: its link names the org. Its own page shows Acme, the current org, at the size of the rail.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -60,7 +59,6 @@ export const initialsTile = defineComponent({
   title: 'Initials tile',
   description:
     "The square of an org from its initials alone, for an org that is not one of the user's own, such as an org on the operator page. Its own page shows an org that is not current.",
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -99,7 +97,6 @@ export const personAvatar = defineComponent({
   title: 'Person avatar',
   description:
     'The initials of a person on a disc with a hairline outline. The disc is decorative: the text beside it, or its control, names the person. Its own page shows Priya Raman at the size of a member row.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,
@@ -118,7 +115,6 @@ export const accountAvatar = defineComponent({
   title: 'Account avatar',
   description:
     'The avatar of the signed-in person, from the initials of the account. Its own page shows the size of the sign-in row of the account page.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

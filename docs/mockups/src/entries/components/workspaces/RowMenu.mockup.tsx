@@ -42,7 +42,6 @@ export const rowPointMenu = defineComponent({
   title: 'Row point menu',
   description:
     'The menu of a right click on a workspace row, drawn in place at the pointer over the name of the row on desktop: its top left corner takes the point, and an open submenu sits beside it, level with its item. A phone shows the menu as a sheet instead, so the part draws nothing for it. Its own page shows the menu of an admin.',
-  relatedDocs: ['docs/mockups/orgs-and-logins.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

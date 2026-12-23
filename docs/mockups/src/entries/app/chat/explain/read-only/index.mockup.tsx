@@ -9,7 +9,6 @@ export const explainReadOnly = defineScreen({
   title: 'Read-only workspace',
   description:
     'Checkout address autocomplete is archived. The marks stay. Each shows an ended turn, because no turn runs while the cloud computer is stopped, and the failed explanation keeps its alert. Cal selected text in his first message, and no Explain shows, also on a phone, because an explanation starts a session. A press on a mark opens the popover to read.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

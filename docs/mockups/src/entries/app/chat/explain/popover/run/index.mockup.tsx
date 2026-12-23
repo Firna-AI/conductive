@@ -9,7 +9,6 @@ export const explainRun = defineScreen({
   title: 'While the explanation runs',
   description:
     'The agent read the hook and the form, and it writes its answer. The popover shows each read, then the answer so far, then the working line, as a running turn shows them in a tab, because an explanation is a normal session. Its chat keeps the newest line in view. Stop ends the turn.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

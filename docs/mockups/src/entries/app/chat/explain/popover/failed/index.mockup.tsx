@@ -9,7 +9,6 @@ export const explainFailed = defineScreen({
   title: 'A failed turn',
   description:
     'The first turn of the explanation failed after one read, because Claude is overloaded. The popover shows the notice of a failed turn, with its cause and Try again, as a tab does. Try again sends the written prompt again. The mark shows the alert of a failed turn, in the danger colour, so a member who closed the popover sees the failure in the parent chat.',
-  relatedDocs: [],
   propSchema: workspaceStateSchema,
   props: {
     ...readyWorkspace,

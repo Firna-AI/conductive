@@ -9,7 +9,6 @@ export const chatLists = defineScreen({
   title: 'Lists in replies',
   description:
     'The agent answers with a numbered list of two choices. Under each choice, the agent indented its lettered options, so they show as a bulleted list inside the item of the choice, under its text. The numbers count from the first item, and both kinds of list have the same indent. The variants show the work of a turn, and task lists in an answer and in the work of a turn.',
-  relatedDocs: ['docs/protocol/chat-markdown.md'],
   propSchema: workspaceStateSchema,
   props: { ...readyWorkspace, conversation: 'nested-lists' },
   render: (props, context) => (

@@ -23,7 +23,6 @@ export const statusGlyph = defineComponent({
   title: 'Status glyph',
   description:
     'The state of the agent and the cloud computer of a workspace, as its header shows it, or the state of an automation run: a 3 × 3 dot-matrix square whose lit cells draw the state, so a state never depends on colour alone. Working moves around the ring, starting fills the middle row, and a workspace that needs input pulses. Its own page shows an agent that works.',
-  relatedDocs: ['docs/mockups/design-marks.md'],
   propSchema: {
     type: 'object',
     additionalProperties: false,

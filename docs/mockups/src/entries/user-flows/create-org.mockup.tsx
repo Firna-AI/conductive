@@ -4,7 +4,6 @@ export const createOrg = defineUseCase({
   title: 'Create an org',
   description:
     'The user adds an org beside the ones they have, with its own repositories and workspaces.',
-  relatedDocs: [],
   steps: [
     {
       screenPath: 'app/shell',
