@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.42.0](https://github.com/Firna-AI/conductive/compare/v0.41.0...v0.42.0) (2026-12-23)
+
+
+### Features
+
+* **runner:** run Claude Code 2.1.339 in the sandboxes ([#744](https://github.com/Firna-AI/conductive/issues/744)) ([980f121](https://github.com/Firna-AI/conductive/commit/980f12128915f0d4981bfca3b9fed46f3e99fd92))
+* **settings:** move skills to their own Skills tab ([#753](https://github.com/Firna-AI/conductive/issues/753)) ([f3c34b6](https://github.com/Firna-AI/conductive/commit/f3c34b65516bc0ef31ce2429b728beeed06ee835))
+
+
+### Bug Fixes
+
+* **builds:** publish an org image after its save stops the machine ([#746](https://github.com/Firna-AI/conductive/issues/746)) ([9aff78c](https://github.com/Firna-AI/conductive/commit/9aff78c574815ec2d8d1719905310cc2dce0adf8))
+* **runner:** repair lost SDK helper files before an agent starts ([#754](https://github.com/Firna-AI/conductive/issues/754)) ([4e22520](https://github.com/Firna-AI/conductive/commit/4e2252087f998089ecb352a2ceaeaa1fce09d317))
+
+
+### Performance Improvements
+
+* **chat:** show large answer pictures from previews at their box size ([#745](https://github.com/Firna-AI/conductive/issues/745)) ([372d387](https://github.com/Firna-AI/conductive/commit/372d387c3dbc8c9a3552be2f4e9e373a08ecf722))
+* faster Instabox status reads and create part timings ([#748](https://github.com/Firna-AI/conductive/issues/748)) ([a56917f](https://github.com/Firna-AI/conductive/commit/a56917f0ef02053534e450282068d9bc3745fa7e))
+* **images:** keep only the default branch in each org image ([#749](https://github.com/Firna-AI/conductive/issues/749)) ([7e4f875](https://github.com/Firna-AI/conductive/commit/7e4f8752bee4d2dcf5e2c37b4a459f940a1aa576))
+* **instabox:** write the environment file in one guest call ([#750](https://github.com/Firna-AI/conductive/issues/750)) ([e3f086e](https://github.com/Firna-AI/conductive/commit/e3f086e942e8e17e83fec12de44548a1964d3df8))
+
 ## [0.41.0](https://github.com/Firna-AI/conductive/compare/v0.40.0...v0.41.0) (2026-12-13)
 
 
